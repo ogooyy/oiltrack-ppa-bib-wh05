@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --navy: #102c46;
+  --navy-2: #1e4d72;
+  --accent: #f59e0b;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --foreground: #172b4d;
+  --muted: #64748b;
+  --ring: #1e4d72;
+  --sidebar: #102c46;
+  --sidebar-fg: #c9d6e3;
+  --sidebar-active: #1e4d72;
+}
+
+.dark {
+  --background: #0b1724;
+  --surface: #102133;
+  --surface-2: #0e1c2c;
+  --border: #22364c;
+  --foreground: #e6edf5;
+  --muted: #8ea2b8;
+  --ring: #f59e0b;
+  --sidebar: #08131f;
+  --sidebar-fg: #9fb3c8;
+  --sidebar-active: #16324d;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-active: var(--sidebar-active);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html, body { background: var(--background); color: var(--foreground); }
+body { font-family: var(--font-sans); font-feature-settings: "tnum" 1, "cv11" 1; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.num { font-variant-numeric: tabular-nums; }
+
+/* thin scrollbars for dense tables */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
 }

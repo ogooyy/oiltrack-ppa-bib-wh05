@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { supabaseServer } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/server/session";
+import { PageHeader } from "@/components/ui/primitives";
+import { TransferForm } from "./transfer-form";
+
+export const metadata: Metadata = { title: "Buat Transfer" };
+
+export default async function NewTransferPage() {
+  const s = await requireRole("OPERATOR", "SUPERVISOR");
+  const sb = await supabaseServer();
+  const [ls, stock, containers] = await Promise.all([
+    sb.from("lube_stations").select("id, code, name, pic_name").eq("is_active", true).order("code"),
+    sb.rpc("get_stock_monitoring", { p_location: null, p_from: null, p_to: null }),
+    sb.from("containers").select("id, container_type, serial_no, content_status").eq("is_active", true).eq("status", "AT_WH05").order("serial_no"),
+  ]);
+  return (
+    <div className="mx-auto max-w-5xl">
+      <PageHeader title="Buat Stock Transfer" description="Transfer Form dibuat otomatis. Secara default transfer tidak membuat MR terpisah." />
+      <TransferForm stations={ls.data ?? []} stock={(stock.data ?? []) as never} containers={containers.data ?? []} sender={s.fullName} />
+    </div>
+  );
+}

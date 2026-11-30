@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
+// OILTRACK is an authenticated, fully dynamic app: every page reads live
+// inventory data per user, so Cache Components is turned off.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  serverExternalPackages: ["exceljs", "@react-pdf/renderer"],
 };
 
 export default nextConfig;
