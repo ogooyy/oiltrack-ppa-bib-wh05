@@ -164,7 +164,7 @@ describe("TC3 Outstanding Fill Up + TC5 container arrival", () => {
 });
 
 describe("TC4 Transfer WH05 -> Lube Station", () => {
-  it("dispatch 500: WH 5000, transit 500; receipt: LS 500, transit 0; one Transfer Form", async () => {
+  it("dispatch 500: WH 5000, LS 500 langsung (tanpa in-transit); one Transfer Form", async () => {
     await actAs(c, f.operator);
     const t = await rpc<{ id: string; transfer_no: string }>(c, "create_transfer", { idempotency_key: key(), lube_station_id: f.lubeStation,
       driver_name: "Driver Test", items: [{ material_id: f.material, qty: 500 }] });
@@ -174,23 +174,19 @@ describe("TC4 Transfer WH05 -> Lube Station", () => {
     await actAs(c, f.supervisor);
     await rpc(c, "transfer_action", t.id, "APPROVE", null);
     await actAs(c, f.operator);
-    await rpc(c, "transfer_action", t.id, "DISPATCH", null);
+    const d = await rpc<{ status: string }>(c, "transfer_action", t.id, "DISPATCH", null);
+    expect(d.status).toBe("COMPLETED");
     expect(await balance(c, f.whLocation, f.material)).toBe(5000);
-    expect(await balance(c, f.transitLocation, f.material)).toBe(500);
-    // operator (not lube PIC) cannot confirm receipt
-    await actAs(c, null);
-    const ti = (await c.query("select id from transfer_items where transfer_id=$1", [t.id])).rows[0].id;
-    await actAs(c, f.operator);
-    await expectError(rpc(c, "receive_transfer", { transfer_id: t.id, idempotency_key: key(), items: [{ transfer_item_id: ti, received_qty: 500 }] }), "FORBIDDEN");
-    await actAs(c, f.lubePic);
-    const recvKey = key();
-    const r = await rpc<{ status: string }>(c, "receive_transfer", { transfer_id: t.id, idempotency_key: recvKey, items: [{ transfer_item_id: ti, received_qty: 500 }] });
-    expect(r.status).toBe("COMPLETED");
-    const again = await rpc<{ duplicate: boolean }>(c, "receive_transfer", { transfer_id: t.id, idempotency_key: recvKey, items: [{ transfer_item_id: ti, received_qty: 500 }] });
-    expect(again.duplicate).toBe(true);
-    expect(await balance(c, f.whLocation, f.material)).toBe(5000);
-    expect(await balance(c, f.transitLocation, f.material)).toBe(0);
     expect(await balance(c, f.lubeLocation, f.material)).toBe(500);
+    await actAs(c, f.operator);
+    await expectError(rpc(c, "transfer_action", t.id, "DISPATCH", null), "TRANSFER_STATUS"); // no double posting
+    await actAs(c, f.lubePic);
+    await expectError(rpc(c, "receive_transfer", { transfer_id: t.id, idempotency_key: key(), items: [] }), "TRANSFER_FLOW");
+    await actAs(c, null);
+    const ti = (await c.query("select qty, received_qty from transfer_items where transfer_id=$1", [t.id])).rows[0];
+    expect(Number(ti.received_qty)).toBe(Number(ti.qty));
+    const transit = await c.query("select count(*)::int n from locations where code = 'WH05-TRANSIT'");
+    expect(transit.rows[0].n).toBe(0);
     await actAs(c, null);
     const docs = await c.query("select count(*)::int n from transfer_documents where transfer_id=$1", [t.id]);
     expect(docs.rows[0].n).toBe(1);

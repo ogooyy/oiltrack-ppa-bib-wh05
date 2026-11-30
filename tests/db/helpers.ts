@@ -32,7 +32,7 @@ export const key = () => randomUUID();
 export interface Fixture {
   admin: string; supervisor: string; operator: string; operator2: string; supply: string; lubePic: string; viewer: string;
   vendorSefas: string; vendorPpn: string; material: string; grease: string; department: string;
-  lubeStation: string; lubeLocation: string; whLocation: string; transitLocation: string;
+  lubeStation: string; lubeLocation: string; whLocation: string;
 }
 
 /** Test-only fixtures, created in the isolated local test database. */
@@ -46,7 +46,6 @@ export async function seedFixture(c: Client): Promise<Fixture> {
   };
   const q1 = async (sql: string, p: unknown[] = []) => (await c.query(sql, p)).rows[0];
   const whLocation = (await q1("select id from locations where code = 'WH05'")).id;
-  const transitLocation = (await q1("select id from locations where code = 'WH05-TRANSIT'")).id;
   const lubeLocation = (await q1("insert into locations (code, name, location_type) values ('TEST-LS1','TEST Lube Station 1','LUBE_STATION') returning id")).id;
   const lubeStation = (await q1("insert into lube_stations (code, name, location_id) values ('TEST-LS1','TEST Lube Station 1',$1) returning id", [lubeLocation])).id;
   const department = (await q1("insert into departments (code, name, cost_center) values ('TEST-PLANT','TEST Plant','CC-TEST') returning id")).id;
@@ -68,7 +67,7 @@ export async function seedFixture(c: Client): Promise<Fixture> {
     supply: await mkUser("supply@test.local", "SUPPLY_PIC"),
     lubePic: await mkUser("lube@test.local", "LUBE_PIC", lubeLocation),
     viewer: await mkUser("viewer@test.local", "VIEWER"),
-    vendorSefas, vendorPpn, material, grease, department, lubeStation, lubeLocation, whLocation, transitLocation,
+    vendorSefas, vendorPpn, material, grease, department, lubeStation, lubeLocation, whLocation,
   };
 }
 

@@ -92,16 +92,6 @@ export async function transferAction(id: string, action: "APPROVE" | "DISPATCH" 
   if (res.ok) revalidatePath("/", "layout");
   return res;
 }
-export async function receiveTransferAction(input: { transfer_id: string; idempotency_key: string; receiver_name?: string; notes?: string; items: { transfer_item_id: string; received_qty: number }[] }) {
-  const res = await callRpc("receive_transfer", { p: input });
-  if (res.ok) revalidatePath("/", "layout");
-  return res;
-}
-export async function resolveDiscrepancyAction(itemId: string, qtyV: number, resolution: "RETURN_TO_ORIGIN" | "WRITE_OFF", reason: string) {
-  const res = await callRpc("resolve_transfer_discrepancy", { p_item: itemId, p_qty: qtyV, p_resolution: resolution, p_reason: reason });
-  if (res.ok) revalidatePath("/", "layout");
-  return res;
-}
 
 /* ---------- Opname & adjustment ---------- */
 export async function submitOpnameAction(input: { idempotency_key: string; location_id?: string; notes?: string; items: { material_id: string; physical_qty: number; reason?: string }[] }) {

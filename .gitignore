@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# business data (applied directly to DB; repo is public)
+scripts/seed-data/

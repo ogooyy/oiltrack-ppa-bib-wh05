@@ -2,7 +2,7 @@ import type { RoleCode } from "@/lib/server/session";
 import {
   LayoutDashboard, Gauge, CalendarClock, PackagePlus, PackageMinus, ArrowLeftRight, ClipboardCheck, SlidersHorizontal,
   History, Fuel, Hourglass, Trophy, Mail, Container, Cylinder, FileText, Route, FileStack, FileSpreadsheet,
-  BarChart3, Boxes, Truck, Warehouse, Building2, Droplets, Users, Settings, ShieldCheck, FolderArchive, Layers,
+  BarChart3, Boxes, Truck, Warehouse, Building2, Droplets, ListChecks, Users, Settings, ShieldCheck, FolderArchive, Layers,
   type LucideIcon,
 } from "lucide-react";
 
@@ -58,6 +58,7 @@ export const NAV: NavGroup[] = [
     { label: "Warehouse & Location", href: "/master/locations", icon: Warehouse },
     { label: "Department", href: "/master/departments", icon: Building2 },
     { label: "Lube Station", href: "/master/lube-stations", icon: Droplets },
+    { label: "Material per LS", href: "/master/lube-station-materials", icon: ListChecks },
     { label: "Container Master", href: "/master/containers", icon: Container },
     { label: "User Management", href: "/master/users", icon: Users, roles: ["SUPER_ADMIN"] },
     { label: "System Settings", href: "/master/settings", icon: Settings, roles: ["SUPER_ADMIN"] },

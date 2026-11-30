@@ -12,7 +12,7 @@ Transactions → Issuing → departemen, requester, unit → material & qty. Sis
 Form yang belum diposting tersimpan di perangkat sebagai draft. Transaksi baru dianggap berhasil setelah muncul nomor dokumen dari server. Menekan tombol posting berulang tidak membuat transaksi ganda.
 
 ## Transfer ke Lube Station
-Buat transfer (Draft) → Supervisor **Approve** → Operator **Dispatch** (stok keluar WH05 ke in-transit) → PIC Lube Station **Konfirmasi penerimaan** (boleh sebagian). Selisih direkonsiliasi Supervisor (kembali ke WH05 atau write-off). Transfer Form otomatis; print dari detail transfer.
+Buat transfer (Draft) → Supervisor **Approve** → Operator **Dispatch**: stok langsung pindah WH05 → lube station (status COMPLETED, tanpa tahap in-transit). Pilihan material otomatis difilter sesuai daftar **Material per LS** (centang "Semua material" untuk membuka semua). Selisih fisik dikoreksi lewat Stock Adjustment. Transfer Form otomatis; print dari detail transfer.
 
 ## Shift
 Overview → Shiftly & Daily Summary → **Close Shift & Handover** (isi catatan & nama PIC berikutnya). Shift yang sudah ditutup tidak menerima transaksi; Supervisor dapat **Reopen** dengan alasan (snapshot lama tetap tersimpan).
