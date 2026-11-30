@@ -15,7 +15,7 @@ export default async function TransferPage() {
   if (error) return <ErrorState message={error.message} />;
   return (
     <div>
-      <PageHeader title="Stock Transfer WH05 → Lube Station" description="Draft tidak mengubah stok. Dispatch: stok langsung WH05 → lube station. Transfer bukan konsumsi akhir."
+      <PageHeader title="Stock Transfer WH05 → Lube Station" description="Simpan transfer = stok langsung pindah WH05 → lube station. Transfer bukan konsumsi akhir."
         actions={s.can("OPERATOR", "SUPERVISOR") && <Button asChild><Link href="/transactions/transfer/new"><Plus /> Buat transfer</Link></Button>} />
       <Card><TransferList rows={(data ?? []) as never} /></Card>
     </div>

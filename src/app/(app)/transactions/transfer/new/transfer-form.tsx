@@ -39,7 +39,7 @@ export function TransferForm({ stations, stock, containers, stationMaterials, se
     const r = await createTransferAction({ ...d, idempotency_key: idem.key, items: d.lines.map((l) => ({ material_id: l.material_id, qty: Number(l.qty), container_id: l.container_id, notes: l.notes })) });
     setBusy(false);
     if (!r.ok) return setErr(r.error);
-    toast.success(`${r.data.transfer_no} dibuat · menunggu approval`); clear(); idem.renew(); router.push(`/transactions/transfer/${r.data.id}`);
+    toast.success(`${r.data.transfer_no} tersimpan · stok WH05 → lube station sudah diperbarui`); clear(); idem.renew(); router.push(`/transactions/transfer/${r.data.id}`);
   };
 
   return (
@@ -71,7 +71,7 @@ export function TransferForm({ stations, stock, containers, stationMaterials, se
           </div>); })}</div>
       </Card>
       {err && <ErrorState message={err} />}
-      <div className="flex justify-end"><Button size="lg" loading={busy} onClick={save}>Simpan transfer (Draft)</Button></div>
+      <div className="flex justify-end"><Button size="lg" loading={busy} onClick={save}>Simpan transfer (stok langsung terpotong)</Button></div>
     </div>
   );
 }

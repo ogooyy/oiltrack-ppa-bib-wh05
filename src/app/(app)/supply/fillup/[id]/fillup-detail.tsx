@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Send, CheckCircle2, XCircle, Truck, Pause, Play, Ban, Archive, FileText, FileSpreadsheet, Mail, RotateCw, PhoneCall, ArrowLeft, MinusCircle } from "lucide-react";
+import { Send, Ban, Archive, FileText, FileSpreadsheet, Mail, RotateCw, ArrowLeft, MinusCircle } from "lucide-react";
 import { Button, Card, CardHeader, Field, Input, Textarea, StatusBadge, Badge, PageHeader, ErrorState, NativeSelect } from "@/components/ui/primitives";
 import { Modal, ConfirmDialog } from "@/components/ui/overlays";
 import { fillupTransitionAction, cancelLineAction, vendorConfirmAction, emailDraftAction, sendFillupEmailAction } from "../../actions";
@@ -54,14 +54,9 @@ export function FillupDetail({ h, items, history, confirmations, emails, allocat
   };
 
   const buttons: React.ReactNode[] = [];
-  if (perms.supply && st === "DRAFT") buttons.push(<Button key="sub" onClick={() => setConfirm({ action: "SUBMIT", title: "Ajukan untuk approval?" })}><Send /> Submit</Button>);
-  if (perms.supervisor && st === "PENDING_APPROVAL") buttons.push(<Button key="ap" variant="success" onClick={() => setConfirm({ action: "APPROVE", title: "Approve Fill Up?", tone: "success" })}><CheckCircle2 /> Approve</Button>, <Button key="rj" variant="danger" onClick={() => setConfirm({ action: "REJECT", title: "Reject Fill Up", reason: true, tone: "danger" })}><XCircle /> Reject</Button>);
+  if (perms.supply && st === "DRAFT") buttons.push(<Button key="sub" onClick={() => setConfirm({ action: "SUBMIT", title: "Finalisasi Fill Up? Nomor FU dibuat dan siap dikirim ke vendor." })}><Send /> Finalisasi</Button>);
   if (perms.supply && h.approval_status === "APPROVED" && !["CANCELLED", "CLOSED", "REJECTED"].includes(st)) buttons.push(<Button key="em" onClick={openMail}><Mail /> {h.email_status === "SENT" ? "Resend email" : "Email ke vendor"}</Button>);
   if (perms.supply && st === "APPROVED") buttons.push(<Button key="ms" variant="outline" onClick={() => setConfirm({ action: "MARK_SENT", title: "Tandai sudah dikirim manual (di luar aplikasi)?" })}>Tandai terkirim manual</Button>);
-  if (perms.supply && ["APPROVED", "SENT_TO_VENDOR"].includes(st)) buttons.push(<Button key="vc" variant="outline" onClick={() => setVc(true)}><PhoneCall /> Konfirmasi vendor</Button>);
-  if (perms.supply && ["APPROVED", "SENT_TO_VENDOR", "CONFIRMED"].includes(st)) buttons.push(<Button key="it" variant="outline" onClick={() => setConfirm({ action: "IN_TRANSIT", title: "Tandai In Transit?" })}><Truck /> In transit</Button>);
-  if (perms.supply && !["CLOSED", "CANCELLED", "REJECTED", "FULLY_RECEIVED", "ON_HOLD", "DRAFT"].includes(st)) buttons.push(<Button key="hd" variant="ghost" onClick={() => setConfirm({ action: "HOLD", title: "On hold", reason: true })}><Pause /> Hold</Button>);
-  if (perms.supply && st === "ON_HOLD") buttons.push(<Button key="rs" variant="outline" onClick={() => setConfirm({ action: "RESUME", title: "Lanjutkan Fill Up?" })}><Play /> Resume</Button>);
   if (perms.supply && ["FULLY_RECEIVED", "PARTIAL_RECEIVED"].includes(st)) buttons.push(<Button key="cl" variant="outline" onClick={() => setConfirm({ action: "CLOSE", title: "Close Fill Up", reason: st === "PARTIAL_RECEIVED" })}><Archive /> Close</Button>);
   if (perms.supervisor && !["CLOSED", "CANCELLED", "FULLY_RECEIVED", "REJECTED"].includes(st)) buttons.push(<Button key="cn" variant="ghost" className="text-danger" onClick={() => setConfirm({ action: "CANCEL", title: "Batalkan Fill Up (sisa outstanding)", reason: true, tone: "danger" })}><Ban /> Cancel</Button>);
 
@@ -72,7 +67,7 @@ export function FillupDetail({ h, items, history, confirmations, emails, allocat
         actions={<><Button variant="outline" size="sm" asChild><a href={`/api/documents/fu/${h.id}`} target="_blank" rel="noreferrer"><FileText /> PDF</a></Button>
           <Button variant="outline" size="sm" asChild><a href={`/api/documents/fu/${h.id}?format=xlsx`}><FileSpreadsheet /> Excel</a></Button></>} />
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
-        <span>Workflow <StatusBadge status={st} /></span><span>Approval <StatusBadge status={h.approval_status} /></span>
+        <span>Workflow <StatusBadge status={st} /></span>
         <span>Email <StatusBadge status={h.email_status} /></span><span>Fulfillment <Badge tone={h.fulfillment_status === "FULL" ? "success" : h.fulfillment_status === "PARTIAL" ? "warning" : "neutral"}>{h.fulfillment_status}</Badge></span>
         <Badge tone={h.priority === "URGENT" ? "danger" : "neutral"}>{h.priority}</Badge>{overdue && <Badge tone="danger">OVERDUE</Badge>}
       </div>

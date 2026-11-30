@@ -31,7 +31,7 @@ export function Sidebar({ roles, mobileOpen, onMobileClose }: { roles: RoleCode[
   const body = (isMobile: boolean) => (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center justify-between px-4">
-        <Link href="/dashboard" onClick={onMobileClose}><Logo collapsed={!isMobile && collapsed} /></Link>
+        <Link href="/stock" onClick={onMobileClose}><Logo collapsed={!isMobile && collapsed} /></Link>
         {isMobile && <button onClick={onMobileClose} className="rounded p-1 text-sidebar-fg hover:bg-sidebar-active" aria-label="Tutup menu"><X className="size-5" /></button>}
       </div>
       <nav className="flex-1 overflow-y-auto px-2 pb-4 scroll-thin" aria-label="Navigasi utama">

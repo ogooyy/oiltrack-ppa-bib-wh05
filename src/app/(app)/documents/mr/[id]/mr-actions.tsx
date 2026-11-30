@@ -7,7 +7,7 @@ import { Button, Card } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
 import { mrStatusAction } from "../../actions";
 
-export function MrActions({ id, status, canSubmit, canApprove }: { id: string; status: string; canSubmit: boolean; canApprove: boolean }) {
+export function MrActions({ id, status, canApprove }: { id: string; status: string; canSubmit?: boolean; canApprove: boolean }) {
   const router = useRouter();
   const [voidOpen, setVoid] = React.useState(false);
   const run = async (s: "PENDING_APPROVAL" | "APPROVED" | "VOIDED", reason?: string) => {
@@ -16,8 +16,6 @@ export function MrActions({ id, status, canSubmit, canApprove }: { id: string; s
     toast.success(`MR ${s.replaceAll("_", " ")}`); router.refresh();
   };
   const btns = [
-    canSubmit && status === "GENERATED" && <Button key="s" variant="outline" onClick={() => run("PENDING_APPROVAL").catch(() => {})}>Ajukan approval</Button>,
-    canApprove && ["GENERATED", "PENDING_APPROVAL"].includes(status) && <Button key="a" variant="success" onClick={() => run("APPROVED").catch(() => {})}>Approve</Button>,
     canApprove && status !== "VOIDED" && <Button key="v" variant="ghost" className="text-danger" onClick={() => setVoid(true)}>Void</Button>,
   ].filter(Boolean);
   if (!btns.length) return null;

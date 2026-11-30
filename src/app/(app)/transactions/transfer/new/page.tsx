@@ -17,7 +17,7 @@ export default async function NewTransferPage() {
   ]);
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Buat Stock Transfer" description="Transfer Form dibuat otomatis. Secara default transfer tidak membuat MR terpisah." />
+      <PageHeader title="Buat Stock Transfer" description="Saat disimpan, stok WH05 langsung berkurang dan stok lube station bertambah. Transfer Form dibuat otomatis." />
       <TransferForm stations={ls.data ?? []} stock={(stock.data ?? []) as never} containers={containers.data ?? []} stationMaterials={lsm.data ?? []} sender={s.fullName} />
     </div>
   );

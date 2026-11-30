@@ -18,7 +18,7 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "Email atau password salah." };
   const next = String(form.get("next") ?? "");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/stock");
 }
 
 export async function signOutAction() {
@@ -37,7 +37,7 @@ export async function setPasswordAction(_: FormState, form: FormData): Promise<F
   if (!data.user) return { error: "Sesi undangan sudah kedaluwarsa. Minta admin membuat link aktivasi baru." };
   const { error } = await supabase.auth.updateUser({ password: pw });
   if (error) return { error: error.message };
-  redirect("/dashboard");
+  redirect("/stock");
 }
 
 /* ---------- One-time bootstrap of the first Super Admin ---------- */

@@ -80,12 +80,12 @@ describe("Fill Up workflow", () => {
     const fu = await rpc<{ id: string }>(c, "save_fillup", { idempotency_key: key(), vendor_id: f.vendorSefas, eta_date: "2099-01-01",
       items: [{ material_id: f.grease, requested_qty: 10000 }] });
     fillupId = fu.id;
-    await rpc(c, "fillup_transition", fillupId, "SUBMIT", null);
-    // operator cannot approve (TC9)
+    // operator cannot finalize Fill Up (TC9)
     await actAs(c, f.operator);
-    await expectError(rpc(c, "fillup_transition", fillupId, "APPROVE", null), "FORBIDDEN");
-    await actAs(c, f.supervisor);
-    const a = await rpc<{ status: string }>(c, "fillup_transition", fillupId, "APPROVE", null);
+    await expectError(rpc(c, "fillup_transition", fillupId, "SUBMIT", null), "FORBIDDEN");
+    // tanpa approval: finalisasi langsung APPROVED
+    await actAs(c, f.supply);
+    const a = await rpc<{ status: string }>(c, "fillup_transition", fillupId, "SUBMIT", null);
     expect(a.status).toBe("APPROVED");
     await actAs(c, null);
     const r = await c.query("select fillup_no, id from fillup_headers where id=$1", [fillupId]);
@@ -164,18 +164,13 @@ describe("TC3 Outstanding Fill Up + TC5 container arrival", () => {
 });
 
 describe("TC4 Transfer WH05 -> Lube Station", () => {
-  it("dispatch 500: WH 5000, LS 500 langsung (tanpa in-transit); one Transfer Form", async () => {
+  it("transfer 500 langsung: WH 5000, LS 500 (tanpa approval & in-transit); one Transfer Form", async () => {
     await actAs(c, f.operator);
     const t = await rpc<{ id: string; transfer_no: string }>(c, "create_transfer", { idempotency_key: key(), lube_station_id: f.lubeStation,
       driver_name: "Driver Test", items: [{ material_id: f.material, qty: 500 }] });
-    expect(await balance(c, f.whLocation, f.material)).toBe(5500); // draft: no stock change
-    await actAs(c, f.operator);
-    await expectError(rpc(c, "transfer_action", t.id, "APPROVE", null), "FORBIDDEN");
-    await actAs(c, f.supervisor);
-    await rpc(c, "transfer_action", t.id, "APPROVE", null);
-    await actAs(c, f.operator);
-    const d = await rpc<{ status: string }>(c, "transfer_action", t.id, "DISPATCH", null);
-    expect(d.status).toBe("COMPLETED");
+    // tanpa approval: simpan = langsung posting
+    await actAs(c, null);
+    expect((await c.query("select status from transfer_headers where id=$1", [t.id])).rows[0].status).toBe("COMPLETED");
     expect(await balance(c, f.whLocation, f.material)).toBe(5000);
     expect(await balance(c, f.lubeLocation, f.material)).toBe(500);
     await actAs(c, f.operator);
@@ -426,5 +421,24 @@ describe("Opname / adjustment, closed shift guard, reconciliation", () => {
     await c.query("select * from v_fillup_outstanding");
     await c.query("select * from get_restock_suggestions(null)");
     await c.query("select * from get_consumption_breakdown(current_date - 30, current_date, 'DEPARTMENT')");
+  });
+});
+
+describe("Stock Adjustment tanpa approval", () => {
+  it("operator adjustment OUT 10 langsung memotong stok; alasan wajib; idempoten", async () => {
+    await actAs(c, null);
+    const before = await balance(c, f.whLocation, f.material);
+    await actAs(c, f.operator);
+    await expectError(rpc(c, "request_adjustment", { idempotency_key: key(), material_id: f.material, direction: "OUT", qty: 10, reason: "" }), "REASON_REQUIRED");
+    const k = key();
+    await actAs(c, f.operator);
+    const r = await rpc<{ status: string }>(c, "request_adjustment", { idempotency_key: k, material_id: f.material, direction: "OUT", qty: 10, reason: "Selisih fisik" });
+    expect(r.status).toBe("POSTED");
+    await actAs(c, f.operator);
+    const again = await rpc<{ duplicate: boolean }>(c, "request_adjustment", { idempotency_key: k, material_id: f.material, direction: "OUT", qty: 10, reason: "Selisih fisik" });
+    expect(again.duplicate).toBe(true);
+    expect(await balance(c, f.whLocation, f.material)).toBe(before - 10);
+    await actAs(c, f.viewer);
+    await expectError(rpc(c, "request_adjustment", { idempotency_key: key(), material_id: f.material, direction: "IN", qty: 1, reason: "x" }), "FORBIDDEN");
   });
 });

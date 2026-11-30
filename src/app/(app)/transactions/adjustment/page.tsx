@@ -17,7 +17,7 @@ export default async function AdjustmentPage() {
   if (list.error) return <ErrorState message={list.error.message} />;
   return (
     <div>
-      <PageHeader title="Stock Adjustment" description="Adjustment In / Out wajib alasan dan approval supervisor sebelum memengaruhi stok." />
+      <PageHeader title="Stock Adjustment" description="Koreksi stok (tambah / kurang) dengan alasan. Langsung memperbarui stok dan tercatat di histori." />
       <AdjustmentView rows={(list.data ?? []) as never} materials={mats.data ?? []} locations={locs.data ?? []} canApprove={s.can("SUPERVISOR")} />
     </div>
   );

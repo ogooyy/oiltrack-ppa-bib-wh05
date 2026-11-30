@@ -49,7 +49,7 @@ export function AdjustmentView({ rows, materials, locations, canApprove }: { row
     if (!f.material_id || !(Number(f.qty) > 0) || !f.reason.trim()) return setErr("Material, qty > 0 dan alasan wajib diisi");
     setBusy(true); const r = await requestAdjustmentAction({ idempotency_key: idem.key, material_id: f.material_id, direction: f.direction, qty: Number(f.qty), reason: f.reason, location_id: f.location_id }); setBusy(false);
     if (!r.ok) return setErr(r.error);
-    toast.success(`${r.data.adjustment_no} menunggu approval`); idem.renew(); setOpen(false); setF({ ...f, material_id: "", qty: "", reason: "" }); router.refresh();
+    toast.success(`${r.data.adjustment_no} tersimpan · stok diperbarui`); idem.renew(); setOpen(false); setF({ ...f, material_id: "", qty: "", reason: "" }); router.refresh();
   };
   return (
     <>
