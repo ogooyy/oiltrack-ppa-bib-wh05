@@ -1,0 +1,43 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { callRpc, type ActionResult } from "@/lib/server/rpc";
+
+type J = Record<string, unknown>;
+
+function done<T>(r: ActionResult<T>, ...paths: string[]) {
+  if (r.ok) for (const p of paths) revalidatePath(p);
+  return r;
+}
+
+const TRX_PATHS = ["/dashboard", "/history", "/readiness", "/plans", "/master/materials"];
+
+export async function submitTrxAction(p: J) { return done(await callRpc<{ id: string; trx_no: string; saved: number; duplicate: boolean }>("submit_trx", { p }), ...TRX_PATHS); }
+export async function editTrxAction(id: string, p: J) { return done(await callRpc<{ id: string; trx_no: string }>("edit_trx", { p_id: id, p }), ...TRX_PATHS); }
+export async function voidTrxAction(id: string, reason: string) { return done(await callRpc("void_trx", { p_id: id, p_reason: reason }), ...TRX_PATHS); }
+
+export async function createOutRequestAction(p: J) { return done(await callRpc<{ id: string; request_no: string }>("create_out_request", { p }), "/out-requests"); }
+export async function decideOutRequestAction(id: string, approve: boolean, reason?: string) {
+  return done(await callRpc<{ status: string; trx: { id: string; trx_no: string } | null }>("decide_out_request", { p_id: id, p_approve: approve, p_reason: reason ?? null }), "/out-requests", ...TRX_PATHS);
+}
+export async function cancelOutRequestAction(id: string) { return done(await callRpc("cancel_out_request", { p_id: id }), "/out-requests"); }
+
+export async function saveMaterialAction(p: J) { return done(await callRpc<{ id: string }>("save_material", { p }), "/master/materials", "/dashboard", "/readiness"); }
+export async function saveSlocAction(p: J) { return done(await callRpc<{ id: string }>("save_sloc", { p }), "/master/slocs"); }
+export async function saveVendorAction(p: J) { return done(await callRpc<{ id: string }>("save_vendor_simple", { p }), "/master/vendors"); }
+export async function savePlanAction(p: J) { return done(await callRpc<{ id: string }>("save_plan", { p }), "/plans"); }
+export async function deletePlanAction(id: string) { return done(await callRpc("delete_plan", { p_id: id }), "/plans"); }
+export async function saveIbcAction(p: J) { return done(await callRpc<{ id: string; ibc_no: string }>("save_ibc", { p }), "/ibc", "/dashboard"); }
+export async function setUserVendorAction(userId: string, vendorId: string | null) { return done(await callRpc("set_user_vendor", { p_user: userId, p_vendor: vendorId }), "/master/users"); }
+
+/** Import Excel rows (sudah di-parse di browser) satu per satu lewat RPC yang sama dengan input manual. */
+export async function importRowsAction(kind: "material" | "sloc" | "vendor" | "plan", rows: J[]) {
+  const fn = { material: "save_material", sloc: "save_sloc", vendor: "save_vendor_simple", plan: "save_plan" }[kind];
+  let ok = 0; const errors: string[] = [];
+  for (let i = 0; i < Math.min(rows.length, 2000); i++) {
+    const r = await callRpc(fn, { p: rows[i] });
+    if (r.ok) ok++; else errors.push(`Baris ${i + 2}: ${r.error}`);
+  }
+  revalidatePath({ material: "/master/materials", sloc: "/master/slocs", vendor: "/master/vendors", plan: "/plans" }[kind]);
+  return { ok, failed: errors.length, errors: errors.slice(0, 20) };
+}

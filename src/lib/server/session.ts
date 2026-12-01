@@ -3,7 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export type RoleCode = "SUPER_ADMIN" | "SUPERVISOR" | "OPERATOR" | "SUPPLY_PIC" | "LUBE_PIC" | "VIEWER";
+export type RoleCode = "SUPER_ADMIN" | "ADMIN" | "SUPERVISOR" | "OPERATOR" | "OILMAN" | "GENERAL" | "VENDOR" | "SUPPLY_PIC" | "LUBE_PIC" | "VIEWER";
 
 export interface SessionCtx {
   userId: string;

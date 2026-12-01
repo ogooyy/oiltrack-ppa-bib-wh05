@@ -1,110 +1,146 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
-import { Droplets, Boxes, AlertTriangle, PackageX, PackagePlus, PackageMinus, Hourglass, Clock4, Container, Cylinder, FileStack, Layers } from "lucide-react";
-import { supabaseServer } from "@/lib/supabase/server";
 import { requireSession } from "@/lib/server/session";
-import { dateRange, uuid } from "@/lib/server/params";
-import { PageHeader, ErrorState } from "@/components/ui/primitives";
+import { supabaseServer } from "@/lib/supabase/server";
+import { loadMaterials, loadTrxLines, loadPlans, loadLookups, SHIFT_OPTIONS, isAvailable } from "@/lib/server/ogdc";
+import { PageHeader, Card, CardHeader, Badge } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/filter-bar";
-import { DailyMovementChart, ConsumptionTrendChart, HorizontalBarChart, MonthlyChart, DonutChart, VendorAchievementChart, C } from "@/components/charts";
-import { fmtQty, cn } from "@/lib/utils";
+import { DailyMovementChart } from "@/components/charts";
+import { Kpi, SimpleTable } from "@/components/ogdc/kpi";
+import { fmtQty, fmtDateTime, todayWita } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Executive Dashboard" };
+export const metadata: Metadata = { title: "Dashboard" };
 
-interface UomQty { uom: string; qty: number; docs?: number; stock_class?: string }
-
-function Kpi({ label, value, sub, icon: Icon, tone = "navy", href }: { label: string; value: React.ReactNode; sub?: React.ReactNode; icon: React.ComponentType<{ className?: string }>; tone?: "navy" | "danger" | "warning" | "success" | "accent"; href?: string }) {
-  const toneCls = { navy: "bg-navy/10 text-navy dark:bg-navy-2/40 dark:text-sky-200", danger: "bg-red-50 text-danger dark:bg-red-950/50", warning: "bg-amber-50 text-warning dark:bg-amber-950/50", success: "bg-green-50 text-success dark:bg-green-950/50", accent: "bg-amber-50 text-amber-600 dark:bg-amber-950/50" }[tone];
-  const body = (
-    <div className="flex h-full items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-navy-2/40">
-      <div className={cn("rounded-md p-2", toneCls)}><Icon className="size-5" /></div>
-      <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</div>
-        <div className="mt-1 text-xl font-semibold num">{value}</div>
-        {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
-      </div>
-    </div>
-  );
-  return href ? <Link href={href} className="block">{body}</Link> : body;
-}
-
-const byUom = (rows: UomQty[] | undefined) => (rows?.length ? rows.map((r) => fmtQty(r.qty, r.uom)).join(" · ") : "0");
+const uomCode = (s: string | null | undefined) => (s === "LITER" || !s ? "L" : s);
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   await requireSession();
   const sp = await searchParams;
-  const { from, to } = dateRange(sp, 13);
-  const material = uuid(sp, "material");
-  const supabase = await supabaseServer();
-  await supabase.rpc("refresh_time_alerts"); // idempotent: overdue / due-soon / container return / open shift alerts
+  const g = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
+  const to = g("to") || todayWita();
+  const from = g("from") || todayWita(-29);
+  const vendor = g("vendor"); const shift = g("shift");
 
-  const [kpis, daily, dept, top, lube, monthly, outstanding, vendor, containers, materials] = await Promise.all([
-    supabase.rpc("get_dashboard_kpis", { p_from: to, p_to: to }),
-    supabase.rpc("get_daily_movement", { p_from: from, p_to: to, p_material: material }),
-    supabase.rpc("get_consumption_breakdown", { p_from: from, p_to: to, p_group: "DEPARTMENT" }),
-    supabase.rpc("get_consumption_breakdown", { p_from: from, p_to: to, p_group: "MATERIAL" }),
-    supabase.rpc("get_lube_station_supply", { p_from: from, p_to: to }),
-    supabase.rpc("get_monthly_movement", { p_months: 12 }),
-    supabase.from("v_fillup_outstanding").select("age_days, is_overdue"),
-    supabase.rpc("get_vendor_performance", { p_from: null, p_to: null }),
-    supabase.from("containers").select("container_type, status").eq("is_active", true),
-    supabase.from("materials").select("id, material_code, description").eq("is_active", true).order("material_code"),
+  const sb = await supabaseServer();
+  const [matsAll, linesAll, plans, lk, ibc] = await Promise.all([
+    loadMaterials({ activeOnly: true }), loadTrxLines(), loadPlans({ from, to, vendor: vendor || undefined }), loadLookups(),
+    sb.from("ibc_movements").select("trx_date, qty_ibc, status, vendor_name, tujuan").order("trx_date", { ascending: false }).limit(2000),
   ]);
-  if (kpis.error) return <ErrorState message={`Gagal memuat dashboard: ${kpis.error.message}`} />;
-  const k = kpis.data as Record<string, unknown>;
-  const stock = (k.stock_by_class_uom as UomQty[]) ?? [];
-  const oil = stock.filter((s) => s.stock_class === "OIL");
-  const grease = stock.filter((s) => s.stock_class === "GREASE");
+  const mats = matsAll.filter((m) => !vendor || m.vendor === vendor);
+  const matIds = new Set(mats.map((m) => m.id));
+  const scoped = linesAll.filter((l) => matIds.has(l.material_id) && (!shift || l.shift === shift) && (!vendor || l.vendor === vendor));
+  const inRange = scoped.filter((l) => l.trx_date >= from && l.trx_date <= to);
 
-  const aging = [
-    { name: "0–7 hari", value: 0, color: C.green }, { name: "8–14 hari", value: 0, color: C.blue },
-    { name: "15–30 hari", value: 0, color: C.amber }, { name: "> 30 hari", value: 0, color: C.red },
-  ];
-  for (const r of (outstanding.data ?? []) as { age_days: number }[]) {
-    const a = r.age_days; aging[a <= 7 ? 0 : a <= 14 ? 1 : a <= 30 ? 2 : 3].value++;
+  const totalIn = inRange.filter((l) => l.trx_type === "IN").reduce((a, l) => a + l.qty, 0);
+  const totalOut = inRange.filter((l) => l.trx_type === "OUT").reduce((a, l) => a + l.qty, 0);
+  const low = mats.filter((m) => m.cur < m.min).sort((a, b) => (b.min - b.cur) - (a.min - a.cur));
+  const stockout = mats.filter((m) => m.cur <= 0).length;
+  const avail = mats.filter(isAvailable).length;
+  const readiness = mats.length ? (avail / mats.length) * 100 : 0;
+
+  // per vendor
+  const vMap = new Map<string, { vendor: string; materials: number; stock: number; kurang: number; stockout: number; in: number; out: number }>();
+  for (const m of mats) {
+    const v = vMap.get(m.vendor || "UNKNOWN") ?? { vendor: m.vendor || "UNKNOWN", materials: 0, stock: 0, kurang: 0, stockout: 0, in: 0, out: 0 };
+    v.materials++; v.stock += m.cur; if (m.cur < m.min) v.kurang++; if (m.cur <= 0) v.stockout++; vMap.set(v.vendor, v);
   }
-  const cStatus = new Map<string, number>();
-  for (const c of (containers.data ?? []) as { container_type: string; status: string }[]) {
-    const key = `${c.container_type === "IBC" ? "IBC" : "GT"} · ${c.status.replaceAll("_", " ")}`;
-    cStatus.set(key, (cStatus.get(key) ?? 0) + 1);
+  for (const l of inRange) { const v = vMap.get(l.vendor || "UNKNOWN"); if (v) { if (l.trx_type === "IN") v.in += l.qty; else v.out += l.qty; } }
+  const vendorRows = [...vMap.values()].sort((a, b) => a.vendor.localeCompare(b.vendor));
+
+  // trend harian per satuan
+  const matUom = new Map(mats.map((m) => [m.id, uomCode(m.satuan)]));
+  const tMap = new Map<string, { operational_date: string; uom: string; receiving: number; issuing: number }>();
+  for (const l of inRange) {
+    const u = matUom.get(l.material_id) ?? "L"; const k = `${l.trx_date}|${u}`;
+    const r = tMap.get(k) ?? { operational_date: l.trx_date, uom: u, receiving: 0, issuing: 0 };
+    if (l.trx_type === "IN") r.receiving += l.qty; else r.issuing += l.qty; tMap.set(k, r);
   }
+  const trend = [...tMap.values()].sort((a, b) => a.operational_date.localeCompare(b.operational_date));
+
+  // fast moving & coverage
+  const days = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1);
+  const usage = new Map<string, number>();
+  for (const l of inRange) if (l.trx_type === "OUT") usage.set(l.material_id, (usage.get(l.material_id) ?? 0) + l.qty);
+  const fast = mats.filter((m) => usage.get(m.id)).map((m) => ({ m, out: usage.get(m.id)! })).sort((a, b) => b.out - a.out).slice(0, 5);
+  const coverage = mats.map((m) => { const avg = (usage.get(m.id) ?? 0) / days; return { m, avg, days: avg > 0 ? Math.floor(m.cur / avg) : null }; })
+    .filter((c) => c.days !== null || c.m.cur <= 0).sort((a, b) => (a.days ?? -1) - (b.days ?? -1)).slice(0, 6);
+
+  // rencana & IBC snapshot
+  const planOrder = plans.fillups.reduce((a, f) => a + f.qty_order, 0);
+  const planIn = plans.fillups.reduce((a, f) => a + f.incoming, 0);
+  const planDone = plans.fillups.filter((f) => f.incoming >= f.qty_order).length;
+  const ibcRows = (ibc.data ?? []).filter((r) => r.trx_date >= from && r.trx_date <= to && (!vendor || r.vendor_name === vendor));
+  const ibcDone = ibcRows.filter((r) => ["SELESAI", "DITERIMA VENDOR"].includes(r.status)).reduce((a, r) => a + Number(r.qty_ibc), 0);
+  const ibcPending = ibcRows.filter((r) => !["SELESAI", "DITERIMA VENDOR", "DIBATALKAN"].includes(r.status)).reduce((a, r) => a + Number(r.qty_ibc), 0);
+  const ibcAging = ibcRows.filter((r) => !["SELESAI", "DITERIMA VENDOR", "DIBATALKAN"].includes(r.status) && Date.parse(to) - Date.parse(r.trx_date) > 7 * 86400000).reduce((a, r) => a + Number(r.qty_ibc), 0);
+
+  // aktivitas terakhir
+  const act = new Map<string, { trx_no: string; type: string; created_at: string; vendor: string | null; ref: string | null; tujuan: string | null; qty: number; items: Set<string> }>();
+  for (const l of inRange) {
+    const a = act.get(l.trx_id) ?? { trx_no: l.trx_no, type: l.trx_type, created_at: l.created_at, vendor: l.vendor, ref: l.do_number || l.fillup_no, tujuan: l.tujuan, qty: 0, items: new Set<string>() };
+    a.qty += l.qty; a.items.add(l.material_id); act.set(l.trx_id, a);
+  }
+  const recent = [...act.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8);
 
   return (
-    <div>
-      <PageHeader title="Executive Dashboard" description={`Gudang WH05 · stok saat ini real time · grafik periode ${from} s/d ${to} (WITA)`} />
-      <Suspense>
-        <FilterBar defaults={{ from, to }} selects={[{ name: "material", label: "Material (grafik harian)", options: (materials.data ?? []).map((m) => ({ value: m.id, label: m.material_code })) }]} />
-      </Suspense>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Current Stock Oil" value={byUom(oil)} icon={Droplets} href="/stock" />
-        <Kpi label="Current Stock Grease" value={byUom(grease)} icon={Layers} tone="accent" href="/stock" />
-        <Kpi label="Active Materials" value={String(k.active_materials)} icon={Boxes} href="/master/materials" />
-        <Kpi label="Below Min / Safety" value={String(k.below_min)} sub="Low stock + critical" icon={AlertTriangle} tone="warning" href="/stock?status=LOW" />
-        <Kpi label="Out of Stock" value={String(k.out_of_stock)} icon={PackageX} tone="danger" href="/stock?status=OUT_OF_STOCK" />
-        <Kpi label={`Receiving · ${to}`} value={byUom(k.receiving_period as UomQty[])} sub={`${(k.receiving_period as UomQty[]).reduce((s, r) => s + Number(r.docs ?? 0), 0)} dokumen`} icon={PackagePlus} tone="success" href="/transactions/history?type=RECEIVING" />
-        <Kpi label={`Issuing · ${to}`} value={byUom(k.issuing_period as UomQty[])} sub={`${(k.issuing_period as UomQty[]).reduce((s, r) => s + Number(r.docs ?? 0), 0)} dokumen`} icon={PackageMinus} tone="accent" href="/transactions/history?type=ISSUING" />
-        <Kpi label="Outstanding Fill Up" value={String(k.outstanding_fillup)} icon={Hourglass} href="/supply/outstanding" />
-        <Kpi label="Overdue Fill Up" value={String(k.overdue_fillup)} icon={Clock4} tone="danger" href="/supply/outstanding?overdue=1" />
-        <Kpi label="IBC Outstanding" value={String(k.ibc_outstanding)} icon={Container} href="/containers?type=IBC" />
-        <Kpi label="Grease Tank Outstanding" value={String(k.gt_outstanding)} icon={Cylinder} href="/containers?type=GREASE_TANK" />
-        <Kpi label="Pending Documents" value={String(k.pending_documents)} sub="MR, Fill Up, transfer, DN, adjustment" icon={FileStack} tone="warning" href="/documents/mr" />
+    <div className="mx-auto max-w-7xl">
+      <PageHeader title="Dashboard Control Tower" description={`Periode ${from} s.d. ${to} · WH05`} />
+      <FilterBar defaults={{ from, to }} selects={[
+        { name: "vendor", label: "Vendor", options: lk.vendors.filter((v) => v.is_active).map((v) => ({ value: v.code, label: v.code })) },
+        { name: "shift", label: "Shift", options: SHIFT_OPTIONS.map((s) => ({ value: s, label: s })) },
+      ]} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+        <Kpi label="Material aktif" value={mats.length} />
+        <Kpi label="Vendor" value={vendorRows.length} />
+        <Kpi label="Total IN" value={fmtQty(totalIn)} tone="good" />
+        <Kpi label="Total OUT" value={fmtQty(totalOut)} tone="warn" />
+        <Kpi label="Current stock" value={fmtQty(mats.reduce((a, m) => a + m.cur, 0))} />
+        <Kpi label="Di bawah minimum" value={low.length} tone={low.length ? "bad" : "good"} hint={`${stockout} stockout`} />
+        <Kpi label="Readiness" value={`${readiness.toFixed(1)}%`} tone={readiness >= 95 ? "good" : "bad"} hint="Target 95%" />
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <DailyMovementChart rows={(daily.data ?? []) as never} />
-        <ConsumptionTrendChart rows={(daily.data ?? []) as never} />
-        <HorizontalBarChart title="Consumption by Department" subtitle="Issuing posted, per UOM" rows={((dept.data ?? []) as { group_name: string; uom: string; qty: number }[]).map((r) => ({ name: r.group_name, uom: r.uom, qty: r.qty }))} />
-        <HorizontalBarChart title="Top 10 Highest Consumption Materials" subtitle="Dibandingkan dalam UOM yang sama" rows={((top.data ?? []) as { group_key: string; uom: string; qty: number }[]).map((r) => ({ name: r.group_key, uom: r.uom, qty: r.qty }))} />
-        <HorizontalBarChart title="Supply to Lube Station" subtitle="Transfer internal diterima (bukan konsumsi akhir)" rows={((lube.data ?? []) as { lube_station: string; uom: string; qty: number }[]).map((r) => ({ name: r.lube_station, uom: r.uom, qty: r.qty }))} />
-        <MonthlyChart rows={(monthly.data ?? []) as never} />
-        <VendorAchievementChart rows={(vendor.data ?? []) as never} />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <DonutChart title="Outstanding Fill Up Aging" subtitle="Per baris material" data={aging} />
-          <DonutChart title="IBC & Grease Tank Status" data={[...cStatus.entries()].map(([name, value]) => ({ name, value }))} />
-        </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2"><DailyMovementChart rows={trend} /></div>
+        <Card>
+          <CardHeader title="Rencana & IBC" />
+          <div className="space-y-3 p-4 text-sm">
+            <div>
+              <div className="flex justify-between"><span className="text-muted">Progress Fill Up</span><b className="num">{planOrder ? ((planIn / planOrder) * 100).toFixed(1) : "0.0"}%</b></div>
+              <div className="mt-1 h-2 rounded bg-surface-2"><div className="h-2 rounded bg-accent" style={{ width: `${Math.min(100, planOrder ? (planIn / planOrder) * 100 : 0)}%` }} /></div>
+              <p className="mt-1 text-xs text-muted">{fmtQty(planIn)} masuk dari rencana {fmtQty(planOrder)} · {planDone}/{plans.fillups.length} Fill Up tercapai</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded bg-surface-2 p-2"><div className="text-xs text-muted">IBC pending</div><b className="num">{ibcPending}</b></div>
+              <div className="rounded bg-surface-2 p-2"><div className="text-xs text-muted">Selesai</div><b className="num">{ibcDone}</b></div>
+              <div className="rounded bg-surface-2 p-2"><div className="text-xs text-muted">&gt; 7 hari</div><b className={ibcAging ? "num text-danger" : "num"}>{ibcAging}</b></div>
+            </div>
+          </div>
+        </Card>
       </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card><CardHeader title="Stok per Vendor" />
+          <SimpleTable head={["Vendor", "Material", "Current stock", "IN", "OUT", "Kurang", "Stockout"]} align={["l", "r", "r", "r", "r", "r", "r"]}
+            rows={vendorRows.map((v) => [v.vendor, v.materials, fmtQty(v.stock), fmtQty(v.in), fmtQty(v.out), v.kurang, v.stockout])} />
+        </Card>
+        <Card><CardHeader title="Material di bawah minimum" description={`${low.length} material`} />
+          <SimpleTable head={["Material", "Vendor", "Stok", "Min", "Kurang"]} align={["l", "l", "r", "r", "r"]}
+            rows={low.slice(0, 12).map((m) => [<span key="m"><span className="font-mono text-xs">{m.pat}</span> <span className="text-xs text-muted">{m.description}</span></span>, m.vendor, fmtQty(m.cur), fmtQty(m.min), <span key="k" className="text-danger">{fmtQty(m.min - m.cur)}</span>])} empty="Semua material di atas minimum" />
+        </Card>
+        <Card><CardHeader title="Coverage stok" description="Perkiraan hari tersisa berdasarkan rata-rata OUT periode ini" />
+          <SimpleTable head={["Material", "Stok", "Rata2 OUT/hari", "Hari"]} align={["l", "r", "r", "r"]}
+            rows={coverage.map((c) => [<span key="m" className="text-xs">{c.m.pat} · {c.m.description}</span>, fmtQty(c.m.cur), fmtQty(c.avg), c.days === null ? <Badge key="b" tone="danger">Stockout</Badge> : c.days])} />
+        </Card>
+        <Card><CardHeader title="Fast moving" />
+          <SimpleTable head={["Material", "Vendor", "Total OUT"]} align={["l", "l", "r"]}
+            rows={fast.map((f) => [<span key="m" className="text-xs">{f.m.pat} · {f.m.description}</span>, f.m.vendor, fmtQty(f.out)])} />
+        </Card>
+      </div>
+
+      <Card className="mt-4"><CardHeader title="Aktivitas terakhir" />
+        <SimpleTable head={["Waktu", "Jenis", "No", "Vendor / Tujuan", "Item", "Qty", "Referensi"]} align={["l", "l", "l", "l", "r", "r", "l"]}
+          rows={recent.map((a) => [fmtDateTime(a.created_at), <Badge key="t" tone={a.type === "IN" ? "success" : "warning"}>{a.type === "IN" ? "Receiving" : "Material Request"}</Badge>,
+            <span key="n" className="font-mono text-xs">{a.trx_no}</span>, a.type === "IN" ? a.vendor : a.tujuan, a.items.size, fmtQty(a.qty), a.ref ?? "-"])} />
+      </Card>
     </div>
   );
 }

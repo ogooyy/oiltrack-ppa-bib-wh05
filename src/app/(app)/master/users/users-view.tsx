@@ -9,9 +9,10 @@ import { DataTable } from "@/components/ui/data-table";
 import { Modal } from "@/components/ui/overlays";
 import { Button, Card, Field, Input, Badge, ErrorState, NativeSelect } from "@/components/ui/primitives";
 import { inviteUserAction, setRolesAction, setActiveAction, resetLinkAction } from "./actions";
+import { setUserVendorAction } from "@/app/(app)/ogdc-actions";
 import { fmtDateTime } from "@/lib/utils";
 
-interface Profile { id: string; email: string | null; full_name: string; employee_id: string | null; is_active: boolean; created_at: string; last_seen_at: string | null }
+interface Profile { id: string; email: string | null; full_name: string; employee_id: string | null; is_active: boolean; created_at: string; last_seen_at: string | null; vendor_id: string | null }
 interface UR { user_id: string; role_code: string; location_id: string | null }
 interface RoleDef { code: string; name: string; description: string | null }
 type Row = Profile & { roles: UR[] };
@@ -37,11 +38,12 @@ function RolePicker({ roleDefs, value, onChange, lubeLocations }: { roleDefs: Ro
   );
 }
 
-export function UsersView({ me, profiles, roles, roleDefs, lubeLocations, canInvite }: { me: string; profiles: Profile[]; roles: UR[]; roleDefs: RoleDef[]; lubeLocations: { id: string; code: string; name: string }[]; canInvite: boolean }) {
+export function UsersView({ me, profiles, roles, roleDefs, lubeLocations, vendors, canInvite }: { me: string; profiles: Profile[]; roles: UR[]; roleDefs: RoleDef[]; lubeLocations: { id: string; code: string; name: string }[]; vendors: { id: string; code: string }[]; canInvite: boolean }) {
   const router = useRouter();
   const rows: Row[] = profiles.map((p) => ({ ...p, roles: roles.filter((r) => r.user_id === p.id) }));
   const [inv, setInv] = React.useState(false);
   const [form, setForm] = React.useState({ email: "", full_name: "", roles: [] as UR[] });
+  const [editVendor, setEditVendor] = React.useState("");
   const [link, setLink] = React.useState<string | null>(null);
   const [edit, setEdit] = React.useState<Row | null>(null);
   const [editRoles, setEditRoles] = React.useState<UR[]>([]);
@@ -61,7 +63,7 @@ export function UsersView({ me, profiles, roles, roleDefs, lubeLocations, canInv
   return (
     <>
       <Card>
-        <DataTable columns={columns} data={rows} onRowClick={(r) => { setEdit(r); setEditRoles(r.roles); setErr(null); }} searchPlaceholder="Cari user…"
+        <DataTable columns={columns} data={rows} onRowClick={(r) => { setEdit(r); setEditRoles(r.roles); setEditVendor(r.vendor_id ?? ""); setErr(null); }} searchPlaceholder="Cari user…"
           toolbar={<Button size="sm" disabled={!canInvite} onClick={() => { setInv(true); setLink(null); setErr(null); setForm({ email: "", full_name: "", roles: [] }); }}><UserPlus /> Undang user</Button>} />
       </Card>
 
@@ -90,9 +92,22 @@ export function UsersView({ me, profiles, roles, roleDefs, lubeLocations, canInv
         footer={<>
           {edit && edit.id !== me && <Button variant={edit.is_active ? "danger" : "success"} onClick={async () => { const r = await setActiveAction(edit.id, !edit.is_active); if (!r.ok) return toast.error(r.error); toast.success(edit.is_active ? "User dinonaktifkan" : "User diaktifkan"); setEdit(null); router.refresh(); }}>{edit.is_active ? "Nonaktifkan" : "Aktifkan"}</Button>}
           {canInvite && edit?.email && <Button variant="outline" onClick={async () => { const r = await resetLinkAction(edit.email!, window.location.origin); if (!r.ok) return toast.error(r.error); copy(r.data.link); }}><KeyRound /> Salin link reset password</Button>}
-          <Button loading={busy} onClick={async () => { setBusy(true); const r = await setRolesAction(edit!.id, editRoles); setBusy(false); if (!r.ok) return setErr(r.error); toast.success("Role disimpan"); setEdit(null); router.refresh(); }}>Simpan role</Button>
+          <Button loading={busy} onClick={async () => {
+            const isVendor = editRoles.some((r) => r.role_code === "VENDOR");
+            if (isVendor && !editVendor) return setErr("Pilih vendor untuk akun VENDOR.");
+            setBusy(true);
+            const r = await setRolesAction(edit!.id, editRoles);
+            const v = r.ok ? await setUserVendorAction(edit!.id, isVendor ? editVendor : null) : null;
+            setBusy(false);
+            if (!r.ok) return setErr(r.error); if (v && !v.ok) return setErr(v.error);
+            toast.success("Role disimpan"); setEdit(null); router.refresh(); }}>Simpan role</Button>
         </>}>
         <RolePicker roleDefs={roleDefs} value={editRoles} onChange={setEditRoles} lubeLocations={lubeLocations} />
+        {editRoles.some((r) => r.role_code === "VENDOR") && (
+          <Field label="Vendor untuk akun ini" className="mt-3" hint="Akun VENDOR hanya melihat data vendor ini.">
+            <NativeSelect value={editVendor} onChange={(e) => setEditVendor(e.target.value)}><option value="">Pilih vendor</option>{vendors.map((v) => <option key={v.id} value={v.id}>{v.code}</option>)}</NativeSelect>
+          </Field>
+        )}
         {err && <div className="mt-3"><ErrorState message={err} /></div>}
       </Modal>
     </>

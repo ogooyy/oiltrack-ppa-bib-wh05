@@ -1,30 +1,40 @@
-# OILTRACK — Panduan Pengguna (versi sederhana)
+# OILTRACK — Panduan Pengguna
 
-Semua waktu dalam **WITA**. Shift 1 = 06.00–18.00, Shift 2 = 18.00–06.00. Transaksi lewat tengah malam tetap masuk Shift 2 tanggal operasional saat shift dimulai. Tidak ada approval: setiap transaksi yang disimpan langsung memperbarui stok.
+OILTRACK mengikuti alur **Inventory OGDC**: Data IN, Data OUT, pengajuan OUT, Rencana & Realisasi Fill Up, Input & Monitoring IBC, serta master Material / SLOC / Vendor. Semua stok ada di **WH05** dan waktu memakai **WITA**.
 
-## 1. Stok realtime & histori
-- **Stok → Stok Realtime**: sisa stok tiap material, langsung berubah setiap ada transaksi.
-- **Stok → Histori Shift & Harian**: rekap awal / masuk / keluar / akhir per shift dan per hari.
-- **Stok → Riwayat Transaksi**: semua transaksi. Transaksi salah dibatalkan dengan **Reverse** (wajib alasan); data asli tidak dihapus.
+## Role
+| Role | Bisa |
+|---|---|
+| Super Admin / Admin | Semua menu, master data, menyetujui / menolak pengajuan OUT |
+| Operator / Oilman | Data IN, Data OUT, edit & hapus transaksi, Input IBC |
+| General | Mengajukan Data OUT (stok berkurang setelah Admin setuju), melihat pengajuan & OUT miliknya |
+| Vendor | Melihat dashboard, readiness, rencana, riwayat, dan material milik vendornya saja |
 
-## 2. Penerimaan & Pengeluaran WH05
-- **Penerimaan**: pilih vendor (SEFAS, PPN, UT, SWI, EON) → nomor DO → material, qty diterima / ditolak → alokasikan ke Fill Up (tombol **Auto FIFO**) → pilih IBC/GT bila ada → **Posting**. Stok bertambah sebesar qty diterima.
-- **Pengeluaran**: departemen, peminta, unit → material & qty → **Posting**. Stok berkurang dan **MR dibuat otomatis**.
-- **Stock Adjustment**: koreksi tambah / kurang stok dengan alasan. Langsung memperbarui stok.
+## Dashboard & Readiness
+- **Dashboard**: material aktif, total IN/OUT, current stock, material di bawah minimum, readiness, tren harian, coverage, fast moving, progres Fill Up, status IBC, aktivitas terakhir. Filter tanggal, vendor, shift.
+- **Readiness**: AV bila stok ≥ min stock (atau > 0 bila min kosong), target 95%, per vendor & kategori.
 
-## 3 & 5. Fill Up ke vendor & outstanding
-- **Fill Up / ReStock → Buat Fill Up** → pilih vendor → isi qty → **Finalisasi** (nomor FU dibuat) → **Email ke vendor** (bisa diedit, lampiran PDF/Excel) atau *Tandai terkirim manual*.
-- **Outstanding per Vendor**: qty yang belum disuplai tiap vendor. Detail Fill Up menunjukkan penerimaan mana saja yang memakai Fill Up tersebut.
+## Data IN (Berita Acara Penerimaan)
+Isi tanggal, shift, vendor, jam, penerima, transportir, driver, no. polisi, **No PO / Fill Up**, No Surat Jalan/DO, security, group leader → material & qty → **Simpan**. Beberapa No Lambung dipisah koma membagi qty rata. Setelah tersimpan, klik **Cetak Berita Acara** (form PPA-BIB-F-FLO-27).
 
-## 4. Delivery Note IBC & Grease Tank
-- **Daftar IBC / GT**: daftar nomor IBC dan GT beserta posisinya.
-- **Delivery Note** → buat DN (pilih nomor IBC / GT) → Issue → **Confirm handover**. Posisi container berubah saat konfirmasi.
+## Data OUT (Material Request)
+Isi tanggal, shift, penerima, sumber, tujuan (SLOC / LS / unit), material, qty, No Lambung → **Simpan** → **Cetak Material Request**. Stok kurang → ditolak. Role General: tombolnya **Kirim pengajuan**.
 
-## 6. Material Request
-Dibuat otomatis setiap pengeluaran. **Dokumen → Material Request** untuk lihat & print (PDF / Excel).
+## Pengajuan OUT
+Admin melihat pengajuan MENUNGGU → **Setujui** (transaksi OUT dibuat & stok berkurang) atau **Tolak** (wajib alasan). Pemohon bisa **Batalkan** selama masih MENUNGGU.
 
-## 7. Transfer ke Lube Station
-**Transfer ke Lube Station → Buat** → pilih LS → material (otomatis difilter sesuai **Material per LS**) → **Simpan**. Stok WH05 langsung berkurang dan stok LS bertambah. Transfer Form bisa di-print dari detail transfer.
+## Riwayat
+Filter tanggal / tipe / shift / vendor / status. Klik baris untuk detail (stok sebelum & sesudah, foto). **Edit** = transaksi lama dibatalkan lalu diposting ulang dengan nomor sama. **Hapus** = stok dikembalikan, data tetap tersimpan sebagai VOID.
 
-## Catatan
-- Form yang belum diposting tersimpan di perangkat sebagai draft. Transaksi berhasil bila nomor dokumen muncul. Menekan tombol berulang tidak membuat transaksi ganda.
+## Rencana & Realisasi
+Rencana per No Fill Up + part number (input manual atau **Import Excel**). Realisasi otomatis dari Data IN dengan No Fill Up, vendor, dan part number yang sama. Klik Fill Up untuk melihat penerimaan yang memakainya.
+
+## Input & Monitoring IBC
+Input pergerakan IBC / grease tank (No IBC / GT per baris, status KELUAR → DALAM PERJALANAN → DITERIMA VENDOR / SELESAI). Cetak **Delivery Note** per data, atau **PDF Monitoring** sesuai filter.
+
+## Master
+- **Material**: PAT number boleh sama untuk kemasan berbeda. Mengubah current stock dicatat sebagai adjustment.
+- **SLOC** & **Vendor**: tambah / edit / import Excel.
+- **User** (Super Admin): undang user, atur role; untuk role Vendor pilih vendornya.
+
+Dokumen cetak terbuka di tab baru: pilih **Cetak / Simpan PDF**.

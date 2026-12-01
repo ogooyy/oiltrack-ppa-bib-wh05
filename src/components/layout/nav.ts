@@ -1,7 +1,6 @@
 import type { RoleCode } from "@/lib/server/session";
 import {
-  Gauge, CalendarClock, PackagePlus, PackageMinus, ArrowLeftRight, SlidersHorizontal, History, Fuel, Hourglass,
-  Container, FileText, FileStack, Boxes, Truck, Building2, Droplets, ListChecks, Users,
+  LayoutDashboard, ShieldCheck, PackagePlus, PackageMinus, Inbox, History, CalendarRange, Container, Boxes, MapPin, Truck, Users, ScrollText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -13,39 +12,29 @@ export interface NavItem {
 }
 export interface NavGroup { label: string; items: NavItem[] }
 
-const ALL_OPS: RoleCode[] = ["SUPERVISOR", "OPERATOR"];
+const OPS: RoleCode[] = ["ADMIN", "OPERATOR", "OILMAN"];
 
-// Menu sengaja ringkas (7 fungsi inti). Modul lain (dashboard, opname, reports, audit, dsb.) tetap ada di kode
-// dan bisa dibuka lewat URL, tapi tidak ditampilkan.
+// Menu mengikuti Inventory OGDC.
 export const NAV: NavGroup[] = [
-  { label: "Stok", items: [
-    { label: "Stok Realtime", href: "/stock", icon: Gauge },
-    { label: "Histori Shift & Harian", href: "/shift", icon: CalendarClock },
-    { label: "Riwayat Transaksi", href: "/transactions/history", icon: History },
+  { label: "Monitoring", items: [
+    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Readiness", href: "/readiness", icon: ShieldCheck },
   ]},
-  { label: "Transaksi WH05", items: [
-    { label: "Penerimaan", href: "/transactions/receiving", icon: PackagePlus, roles: ALL_OPS },
-    { label: "Pengeluaran", href: "/transactions/issuing", icon: PackageMinus, roles: ALL_OPS },
-    { label: "Transfer ke Lube Station", href: "/transactions/transfer", icon: ArrowLeftRight, roles: ["SUPERVISOR", "OPERATOR", "LUBE_PIC"] },
-    { label: "Stock Adjustment", href: "/transactions/adjustment", icon: SlidersHorizontal, roles: ALL_OPS },
+  { label: "Transaksi", items: [
+    { label: "Data IN", href: "/data-in", icon: PackagePlus, roles: OPS },
+    { label: "Data OUT", href: "/data-out", icon: PackageMinus, roles: [...OPS, "GENERAL"] },
+    { label: "Pengajuan OUT", href: "/out-requests", icon: Inbox, roles: ["ADMIN", "GENERAL"] },
+    { label: "Riwayat", href: "/history", icon: History },
   ]},
-  { label: "Fill Up Vendor", items: [
-    { label: "Fill Up / ReStock", href: "/supply/fillup", icon: Fuel },
-    { label: "Outstanding per Vendor", href: "/supply/outstanding", icon: Hourglass },
+  { label: "Supply", items: [
+    { label: "Rencana & Realisasi", href: "/plans", icon: CalendarRange, roles: ["ADMIN", "OPERATOR", "OILMAN", "VENDOR"] },
+    { label: "Input & Monitoring IBC", href: "/ibc", icon: Container, roles: OPS },
   ]},
-  { label: "IBC & Grease Tank", items: [
-    { label: "Delivery Note", href: "/containers/dn", icon: FileText },
-    { label: "Daftar IBC / GT", href: "/containers", icon: Container },
-  ]},
-  { label: "Dokumen", items: [
-    { label: "Material Request (MR)", href: "/documents/mr", icon: FileStack },
-  ]},
-  { label: "Master Data", items: [
-    { label: "Material", href: "/master/materials", icon: Boxes },
-    { label: "Vendor", href: "/master/vendors", icon: Truck },
-    { label: "Lube Station", href: "/master/lube-stations", icon: Droplets },
-    { label: "Material per LS", href: "/master/lube-station-materials", icon: ListChecks },
-    { label: "Department", href: "/master/departments", icon: Building2 },
+  { label: "Master", items: [
+    { label: "Master Material", href: "/master/materials", icon: Boxes, roles: [...OPS, "VENDOR"] },
+    { label: "Populasi SLOC", href: "/master/slocs", icon: MapPin, roles: ["ADMIN"] },
+    { label: "Master Vendor", href: "/master/vendors", icon: Truck, roles: ["ADMIN"] },
     { label: "User", href: "/master/users", icon: Users, roles: ["SUPER_ADMIN"] },
+    { label: "Log Aktivitas", href: "/master/audit", icon: ScrollText, roles: ["SUPER_ADMIN"] },
   ]},
 ];

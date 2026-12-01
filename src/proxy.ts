@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
   }
   if (data?.claims && path === "/login") {
     const to = request.nextUrl.clone();
-    to.pathname = "/stock";
+    to.pathname = "/dashboard";
     to.search = "";
     return NextResponse.redirect(to);
   }

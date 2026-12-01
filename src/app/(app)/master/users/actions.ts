@@ -8,7 +8,7 @@ import { rateLimit } from "@/lib/server/rate-limit";
 import { env } from "@/lib/env";
 import type { ActionResult } from "@/lib/server/rpc";
 
-const ROLES = ["SUPER_ADMIN", "SUPERVISOR", "OPERATOR", "SUPPLY_PIC", "LUBE_PIC", "VIEWER"] as const;
+const ROLES = ["SUPER_ADMIN", "ADMIN", "OPERATOR", "OILMAN", "GENERAL", "VENDOR", "SUPERVISOR", "SUPPLY_PIC", "LUBE_PIC", "VIEWER"] as const;
 
 async function guard() {
   const s = await getSession();

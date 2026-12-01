@@ -10,11 +10,12 @@ export const metadata: Metadata = { title: "User Management" };
 export default async function UsersPage() {
   const s = await requireRole("SUPER_ADMIN");
   const sb = await supabaseServer();
-  const [profiles, roles, roleDefs, locs] = await Promise.all([
-    sb.from("profiles").select("id, email, full_name, employee_id, is_active, created_at, last_seen_at").order("full_name"),
+  const [profiles, roles, roleDefs, locs, vendors] = await Promise.all([
+    sb.from("profiles").select("id, email, full_name, employee_id, is_active, created_at, last_seen_at, vendor_id").order("full_name"),
     sb.from("user_roles").select("user_id, role_code, location_id"),
-    sb.from("roles").select("code, name, description").order("sort_order"),
+    sb.from("roles").select("code, name, description").in("code", ["SUPER_ADMIN", "ADMIN", "OPERATOR", "OILMAN", "GENERAL", "VENDOR"]).order("sort_order"),
     sb.from("locations").select("id, code, name").eq("location_type", "LUBE_STATION").order("code"),
+    sb.from("vendors").select("id, code").order("code"),
   ]);
   if (profiles.error) return <ErrorState message={profiles.error.message} />;
   const adminKey = integrationStatus().adminKey;
@@ -22,7 +23,7 @@ export default async function UsersPage() {
     <div>
       <PageHeader title="User Management" description="Registrasi publik dinonaktifkan. User baru hanya lewat undangan; tidak ada password default." />
       {!adminKey && <div className="mb-4"><ErrorState message="SUPABASE_SECRET_KEY belum dikonfigurasi di Vercel. Mengubah role & status tetap bisa, tetapi membuat undangan / link reset belum bisa." /></div>}
-      <UsersView me={s.userId} profiles={profiles.data ?? []} roles={roles.data ?? []} roleDefs={roleDefs.data ?? []} lubeLocations={locs.data ?? []} canInvite={adminKey} />
+      <UsersView me={s.userId} profiles={profiles.data ?? []} roles={roles.data ?? []} roleDefs={roleDefs.data ?? []} lubeLocations={locs.data ?? []} vendors={vendors.data ?? []} canInvite={adminKey} />
     </div>
   );
 }
