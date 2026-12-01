@@ -4,11 +4,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/server/rate-limit";
-import { passwordSchema } from "@/lib/validation";
+import { passwordSchema, loginToEmail } from "@/lib/validation";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
-const loginSchema = z.object({ email: z.string().trim().email("Email tidak valid"), password: z.string().min(1, "Password wajib diisi") });
+const loginSchema = z.object({
+  email: z.string().trim().min(3, "Isi email atau username").transform(loginToEmail).pipe(z.string().email("Email atau username tidak valid")),
+  password: z.string().min(1, "Password wajib diisi"),
+});
 
 export async function signInAction(_: FormState, form: FormData): Promise<FormState> {
   if (!(await rateLimit("login", 8, 10 * 60_000))) return { error: "Terlalu banyak percobaan login. Coba lagi dalam 10 menit." };
@@ -16,7 +19,7 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: "Email atau password salah." };
+  if (error) return { error: "Email/username atau password salah." };
   const next = String(form.get("next") ?? "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
 }

@@ -9,7 +9,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
-      <Field label="Email"><Input name="email" type="email" autoComplete="username" required autoFocus /></Field>
+      <Field label="Email atau username"><Input name="email" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required autoFocus /></Field>
       <Field label="Password"><Input name="password" type="password" autoComplete="current-password" required /></Field>
       {state?.error && <ErrorState message={state.error} />}
       <Button type="submit" size="lg" loading={pending}>Masuk</Button>

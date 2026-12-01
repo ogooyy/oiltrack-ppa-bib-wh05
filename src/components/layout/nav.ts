@@ -36,7 +36,7 @@ export const NAV: NavGroup[] = [
     { label: "Master Material", href: "/master/materials", icon: Boxes, roles: [...OPS, "VENDOR"] },
     { label: "Populasi SLOC", href: "/master/slocs", icon: MapPin, roles: ["ADMIN"] },
     { label: "Master Vendor", href: "/master/vendors", icon: Truck, roles: ["ADMIN"] },
-    { label: "User", href: "/master/users", icon: Users, roles: ["SUPER_ADMIN"] },
+    { label: "Manage User", href: "/master/users", icon: Users, roles: ["SUPER_ADMIN"] },
     { label: "Log Aktivitas", href: "/master/audit", icon: ScrollText, roles: ["SUPER_ADMIN"] },
   ]},
 ];

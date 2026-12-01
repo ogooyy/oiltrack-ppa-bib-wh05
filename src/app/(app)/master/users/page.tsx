@@ -5,7 +5,7 @@ import { integrationStatus } from "@/lib/env";
 import { PageHeader, ErrorState } from "@/components/ui/primitives";
 import { UsersView } from "./users-view";
 
-export const metadata: Metadata = { title: "User Management" };
+export const metadata: Metadata = { title: "Manage User" };
 
 export default async function UsersPage() {
   const s = await requireRole("SUPER_ADMIN");
@@ -21,9 +21,9 @@ export default async function UsersPage() {
   const adminKey = integrationStatus().adminKey;
   return (
     <div>
-      <PageHeader title="User Management" description="Registrasi publik dinonaktifkan. User baru hanya lewat undangan; tidak ada password default." />
-      {!adminKey && <div className="mb-4"><ErrorState message="SUPABASE_SECRET_KEY belum dikonfigurasi di Vercel. Mengubah role & status tetap bisa, tetapi membuat undangan / link reset belum bisa." /></div>}
-      <UsersView me={s.userId} profiles={profiles.data ?? []} roles={roles.data ?? []} roleDefs={roleDefs.data ?? []} lubeLocations={locs.data ?? []} vendors={vendors.data ?? []} canInvite={adminKey} />
+      <PageHeader title="Manage User" eyebrow="Master · User" description="Tambah user dengan username dan password, atur role, ganti password, nonaktifkan, atau hapus. Klik baris untuk mengedit." />
+      {!adminKey && <div className="mb-4"><ErrorState message="SUPABASE_SECRET_KEY belum dikonfigurasi di Vercel. Mengubah role dan status tetap bisa, tetapi menambah user, mengganti password, dan menghapus user belum bisa." /></div>}
+      <UsersView me={s.userId} profiles={profiles.data ?? []} roles={roles.data ?? []} roleDefs={roleDefs.data ?? []} lubeLocations={locs.data ?? []} vendors={vendors.data ?? []} canManage={adminKey} />
     </div>
   );
 }
