@@ -25,7 +25,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
   const rows: HRow[] = (data ?? []).map((h) => ({
     id: h.id, trx_no: h.trx_no, trx_type: h.trx_type, trx_date: h.trx_date, shift: h.shift, vendor: h.vendor_name, penerima: h.penerima, sumber: h.sumber,
     tujuan: h.tujuan, do_number: h.do_number, fillup_no: h.fillup_no, status: h.status, void_reason: h.void_reason, created_by_name: h.created_by_name,
-    created_at: h.created_at, photo_path: h.photo_path,
+    created_at: h.created_at, photo_path: h.photo_path, doc_kind: h.doc_kind,
     details: ((h.trx_details ?? []) as unknown as { id: string; line_no: number; qty: number; satuan: string | null; no_lambung: string | null; stock_before: number | null; stock_after: number | null; materials: { material_code: string; description: string } }[])
       .sort((a, b) => a.line_no - b.line_no).map((d) => ({ id: d.id, pat: d.materials.material_code, description: d.materials.description, qty: Number(d.qty), satuan: d.satuan, no_lambung: d.no_lambung,
         before: d.stock_before == null ? null : Number(d.stock_before), after: d.stock_after == null ? null : Number(d.stock_after) })),

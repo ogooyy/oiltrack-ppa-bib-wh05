@@ -5,7 +5,8 @@ import { loadLookups } from "@/lib/server/ogdc";
 import { PageHeader } from "@/components/ui/primitives";
 import { FilterBar } from "@/components/filter-bar";
 import { Kpi } from "@/components/ogdc/kpi";
-import { IbcView, type IbcRow, IBC_STATUS } from "./ibc-view";
+import { IbcView, type IbcRow } from "./ibc-view";
+import { IBC_STATUS } from "@/lib/ibc";
 
 export const metadata: Metadata = { title: "Input & Monitoring IBC" };
 

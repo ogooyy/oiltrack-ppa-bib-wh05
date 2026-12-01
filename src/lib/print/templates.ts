@@ -258,3 +258,43 @@ export function buildIbcMonitoringHtml(rows: { trx_date: string; ibc_no: string;
     body + `</tbody></table><div class="foot">Dicetak pada ${esc(now)} WITA</div></div>`;
   return printShell("Monitoring IBC", inner, css);
 }
+
+// ------------------------------------------------------------------ FORM TRANSFER OLI & COOLANT KE LT (PPA-BIB-F-SCM-29)
+export interface TfData {
+  trxNo: string; date: string; unit?: string | null; oilman?: string | null; jam?: string | null; createdAt?: string | null;
+  lines: { pat: string; description: string; qty: number; satuan?: string | null; soundingAwal?: number | null; soundingAkhir?: number | null; flowmeterAwal?: number | null; flowmeterAkhir?: number | null }[];
+}
+export function buildTfHtml(p: TfData) {
+  const n = (v: number | null | undefined) => (v == null ? "" : esc(qtyText(v)));
+  const [y, m, d] = p.date.slice(0, 10).split("-");
+  const perPage = 7; const pages = Math.max(1, Math.ceil(p.lines.length / perPage));
+  let html = "";
+  for (let pg = 0; pg < pages; pg++) {
+    let rows = "";
+    for (let i = 0; i < perPage; i++) {
+      const idx = pg * perPage + i; const l = p.lines[idx];
+      rows += `<tr><td class="c">${idx + 1}</td><td>${esc(l?.pat)}</td><td>${esc(l?.description)}</td><td class="r">${n(l?.soundingAwal)}</td><td class="r">${n(l?.soundingAkhir)}</td>` +
+        `<td class="r">${n(l?.flowmeterAwal)}</td><td class="r">${n(l?.flowmeterAkhir)}</td><td class="r b">${l ? `${esc(qtyText(l.qty))} ${esc(l.satuan ?? "")}` : ""}</td></tr>`;
+    }
+    html += '<div class="sheet"><div class="title">FORM TRANSFER OLI &amp; COOLANT &nbsp;KE LT</div>' +
+      '<div class="head"><div class="co"><img src="' + PPA_LOGO + '"><div>PT. PUTRA PERKASA ABADI<br>DESA KARANG INDAH RT 9, RW 2<br>KECAMATAN ANGSANA, KAB TANAH BUMBU,<br>KALIMANTAN SELATAN<br>722275</div></div>' +
+      `<table class="meta"><tr><td>NO UNIT</td><td>:</td><td class="v">${esc(p.unit)}</td></tr><tr><td>NAMA OIL MAN</td><td>:</td><td class="v">${esc(p.oilman)}</td></tr>` +
+      `<tr><td>TANGGAL</td><td>:</td><td class="v">${esc(`${d}-${m}-${y}`)}</td></tr><tr><td>JAM</td><td>:</td><td class="v">${esc(clean(p.jam) || witaTime(p.createdAt))}</td></tr></table></div>` +
+      '<table class="items"><thead><tr><th class="c" style="width:4%">NO</th><th style="width:12%">PART NUMBER</th><th style="width:28%">MATERIAL DESCRIPTION</th><th style="width:8%">SOUNDING<br>AWAL</th>' +
+      '<th style="width:8%">SOUNDING<br>AKHIR</th><th style="width:14%">FLOWMETER AWAL</th><th style="width:14%">FLOWMETER AKHIR</th><th style="width:12%">QTY TRANSFER</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="sign"><div><div>Dikeluarkan Oleh</div><div class="sp"></div><div class="ln"></div><div>Crew Oil Storage</div></div>' +
+      `<div><div>Diketahui Oleh</div><div class="sp"></div><div class="ln"></div><div>GL Logistik</div></div>` +
+      `<div><div>Diterima Oleh</div><div class="sp"></div><div class="nm">${esc(p.oilman)}</div><div class="ln"></div><div>Oil man / Driver LT</div></div></div>` +
+      `<div class="foot"><span>${esc(p.trxNo)}</span><span>PPA-BIB-F-SCM-29</span></div></div>`;
+  }
+  const css = "@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+    "html,body{margin:0;padding:0;color:#000;font-family:'Times New Roman',Times,serif}.sheet{width:281mm;min-height:190mm;padding:2mm 3mm;page-break-after:always;background:#fff}.sheet:last-child{page-break-after:auto}" +
+    ".title{text-align:center;font-size:15pt;font-weight:700;margin:1mm 0 3mm}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.6mm solid #000;padding-bottom:3mm}" +
+    ".co{display:flex;gap:6mm;font-size:8.5pt;line-height:1.2}.co img{width:20mm;height:auto}.meta{border-collapse:collapse;font-size:8.5pt;font-weight:700;margin-right:10mm}" +
+    ".meta td{padding:1.4mm 1mm;vertical-align:bottom}.meta td:first-child{width:36mm}.meta .v{width:62mm;border-bottom:.3mm solid #000;font-weight:400}" +
+    ".items{width:100%;border-collapse:collapse;margin-top:3mm;font-size:8.5pt}.items th,.items td{border:.3mm solid #000;padding:1mm 1.5mm}.items th{font-size:7.5pt;font-weight:700;height:9mm}" +
+    ".items td{height:10.5mm}.c{text-align:center}.r{text-align:right}.b{font-weight:700}" +
+    ".sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-family:Calibri,Arial,sans-serif;font-size:9.5pt;border-top:.6mm solid #000;margin-top:4mm;padding-top:6mm}" +
+    ".sp{height:16mm}.nm{font-weight:700;min-height:4mm}.ln{width:45mm;border-top:.3mm solid #000;margin:0 auto 1mm}.foot{display:flex;justify-content:space-between;font-size:7.5pt;margin-top:4mm}";
+  return printShell(`Form Transfer ke LT ${p.trxNo}`, html, css);
+}

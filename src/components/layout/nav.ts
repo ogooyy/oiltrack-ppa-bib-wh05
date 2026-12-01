@@ -1,6 +1,6 @@
 import type { RoleCode } from "@/lib/server/session";
 import {
-  LayoutDashboard, ShieldCheck, PackagePlus, PackageMinus, Inbox, History, CalendarRange, Container, Boxes, MapPin, Truck, Users, ScrollText,
+  LayoutDashboard, ShieldCheck, Gauge, Fuel, PackagePlus, PackageMinus, Inbox, History, CalendarRange, Container, Boxes, MapPin, Truck, Users, ScrollText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,11 +18,13 @@ const OPS: RoleCode[] = ["ADMIN", "OPERATOR", "OILMAN"];
 export const NAV: NavGroup[] = [
   { label: "Monitoring", items: [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Stok & Rekap Shift", href: "/stock", icon: Gauge },
     { label: "Readiness", href: "/readiness", icon: ShieldCheck },
   ]},
   { label: "Transaksi", items: [
     { label: "Data IN", href: "/data-in", icon: PackagePlus, roles: OPS },
     { label: "Data OUT", href: "/data-out", icon: PackageMinus, roles: [...OPS, "GENERAL"] },
+    { label: "Transfer ke LT", href: "/transfer-lt", icon: Fuel, roles: OPS },
     { label: "Pengajuan OUT", href: "/out-requests", icon: Inbox, roles: ["ADMIN", "GENERAL"] },
     { label: "Riwayat", href: "/history", icon: History },
   ]},

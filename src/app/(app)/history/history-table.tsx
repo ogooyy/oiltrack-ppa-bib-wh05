@@ -17,7 +17,7 @@ import { voidTrxAction } from "@/app/(app)/ogdc-actions";
 export interface HRow {
   id: string; trx_no: string; trx_type: "IN" | "OUT"; trx_date: string; shift: string | null; vendor: string | null; penerima: string | null; sumber: string | null;
   tujuan: string | null; do_number: string | null; fillup_no: string | null; status: string; void_reason: string | null; created_by_name: string | null; created_at: string;
-  photo_path: string | null;
+  photo_path: string | null; doc_kind: string;
   details: { id: string; pat: string; description: string; qty: number; satuan: string | null; no_lambung: string | null; before: number | null; after: number | null }[];
 }
 
@@ -32,7 +32,7 @@ export function HistoryTable({ rows, canEdit }: { rows: HRow[]; canEdit: boolean
   };
   const cols: ColumnDef<HRow, unknown>[] = [
     { accessorKey: "trx_date", header: "Tanggal", cell: (c) => fmtDate(c.getValue() as string) },
-    { accessorKey: "trx_type", header: "Tipe", cell: (c) => <Badge tone={c.getValue() === "IN" ? "success" : "warning"}>{c.getValue() as string}</Badge> },
+    { accessorKey: "trx_type", header: "Tipe", cell: (c) => <Badge tone={c.getValue() === "IN" ? "success" : "warning"}>{c.row.original.doc_kind === "TRANSFER_LT" ? "OUT · LT" : (c.getValue() as string)}</Badge> },
     { accessorKey: "trx_no", header: "ID", cell: (c) => <span className="font-mono text-xs">{c.getValue() as string}</span> },
     { accessorKey: "shift", header: "Shift" },
     { accessorKey: "vendor", header: "Vendor" },
@@ -46,7 +46,7 @@ export function HistoryTable({ rows, canEdit }: { rows: HRow[]; canEdit: boolean
       const r = c.row.original;
       return (
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <Button asChild size="sm" variant="ghost" aria-label="Cetak PDF"><a href={`/print/${r.trx_type === "IN" ? "ba" : "mr"}/${r.id}`} target="_blank" rel="noreferrer"><Printer /></a></Button>
+          <Button asChild size="sm" variant="ghost" aria-label="Cetak PDF"><a href={`/print/${r.trx_type === "IN" ? "ba" : r.doc_kind === "TRANSFER_LT" ? "tf" : "mr"}/${r.id}`} target="_blank" rel="noreferrer"><Printer /></a></Button>
           {canEdit && r.status === "POSTED" && <>
             <Button asChild size="sm" variant="ghost" aria-label="Edit"><Link href={`/history/${r.id}/edit`}><Pencil /></Link></Button>
             <Button size="sm" variant="ghost" className="text-danger" aria-label="Hapus" onClick={() => setDel(r)}><Trash2 /></Button>

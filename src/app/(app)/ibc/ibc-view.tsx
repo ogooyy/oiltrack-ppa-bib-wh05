@@ -11,8 +11,8 @@ import { Modal } from "@/components/ui/overlays";
 import { fmtDate, todayWita } from "@/lib/utils";
 import { saveIbcAction } from "@/app/(app)/ogdc-actions";
 import { uploadPhoto } from "@/components/ogdc/trx-form";
+import { IBC_STATUS } from "@/lib/ibc";
 
-export const IBC_STATUS = ["KELUAR", "DALAM PERJALANAN", "DITERIMA VENDOR", "SELESAI", "DIBATALKAN"] as const;
 interface Item { modelUnit: string; code: string; itemName: string; qty: number | string; unit: string; note: string }
 export interface IbcRow {
   id: string; ibc_no: string; trx_date: string; transaction_type: string; vendor_name: string | null; no_sj: string | null; sloc_asal: string | null; tujuan: string | null;

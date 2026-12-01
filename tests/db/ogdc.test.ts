@@ -141,3 +141,30 @@ describe("OGDC master & vendor scope", () => {
     expect(row.received_date).not.toBeNull();
   });
 });
+
+describe("Transfer ke LT & rekap stok", () => {
+  it("transfer LT tersimpan sebagai OUT TRANSFER_LT dengan sounding/flowmeter", async () => {
+    await actAs(c, null);
+    const before = await balance(c, wh, mat);
+    await actAs(c, u.oilman);
+    const r = await rpc<{ id: string }>(c, "submit_trx", { type: "OUT", docKind: "TRANSFER_LT", date: "2026-12-02", shift: "Shift 2", tujuan: "LT2601", penerima: "Oilman A",
+      receivingTime: "19:30", idempotencyKey: key(), lines: [{ materialId: mat, qty: 150, soundingAwal: 10, soundingAkhir: 40, flowmeterAwal: 1000, flowmeterAkhir: 1150 }] });
+    expect(await balance(c, wh, mat)).toBe(before - 150);
+    await actAs(c, null);
+    const h = (await c.query("select doc_kind, receiving_time from trx_headers where id=$1", [r.id])).rows[0];
+    expect(h).toEqual({ doc_kind: "TRANSFER_LT", receiving_time: "19:30" });
+    const d = (await c.query("select sounding_awal::float sa, flowmeter_akhir::float fk from trx_details where trx_id=$1", [r.id])).rows[0];
+    expect(d).toEqual({ sa: 10, fk: 1150 });
+  });
+
+  it("stock_recap: saldo awal + mutasi per tanggal & shift = stok sekarang", async () => {
+    await actAs(c, u.oilman);
+    const rows = (await c.query("select material_id, eff_date, eff_shift, qty_in::float, qty_out::float, net::float from stock_recap('2026-12-02','2026-12-02') where material_id=$1", [mat])).rows;
+    const opening = rows.find((r) => r.eff_date === null)?.net ?? 0;
+    const day = rows.filter((r) => r.eff_date !== null);
+    expect(day).toHaveLength(1);
+    expect(day[0].eff_shift).toBe(2);
+    expect(day[0].qty_out).toBe(150);
+    expect(opening + day.reduce((a, r) => a + r.net, 0)).toBe(await balance(c, wh, mat));
+  });
+});

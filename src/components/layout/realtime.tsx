@@ -9,7 +9,7 @@ interface RealtimeState { status: Status; lastSynced: Date | null; bump: () => v
 const Ctx = React.createContext<RealtimeState>({ status: "reconnecting", lastSynced: null, bump: () => {} });
 export const useRealtime = () => React.useContext(Ctx);
 
-const TABLES = ["inventory_balances", "stock_movements", "fillup_headers", "containers", "notifications", "transfer_headers", "operational_shifts"];
+const TABLES = ["inventory_balances", "stock_movements", "trx_headers", "out_requests", "ibc_movements", "notifications"];
 
 /**
  * One realtime channel for the whole app. Any change on the watched tables
