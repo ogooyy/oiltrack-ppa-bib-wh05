@@ -32,10 +32,10 @@ export default async function DnDetail({ params }: PageProps<"/containers/dn/[id
       </Card>
       <Card>
         <CardHeader title={`Container (${items.length})`} />
-        <table className="w-full text-sm"><thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["#", "Type", "Nomor", "Kapasitas", "Isi", "Kondisi", "Status saat ini", "Remarks"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+        <table className="w-full text-sm"><thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["#", "Type", "Nomor", "Kapasitas", "Isi", "Kondisi", "Status saat ini", "Remarks"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
           <tbody>{items.map((i) => (
             <tr key={i.id} className="border-b border-border"><td className="px-3 py-2">{i.line_no}</td><td className="px-3 py-2">{i.containers.container_type === "IBC" ? "IBC" : "Grease Tank"}</td>
-              <td className="px-3 py-2"><Link className="font-mono text-xs font-semibold text-navy-2 underline dark:text-accent" href={`/containers/${i.containers.id}`}>{i.containers.serial_no}</Link></td>
+              <td className="px-3 py-2"><Link className="font-mono text-xs font-semibold text-accent-ink underline" href={`/containers/${i.containers.id}`}>{i.containers.serial_no}</Link></td>
               <td className="px-3 py-2">{fmtQty(i.containers.capacity, i.containers.uom)}</td><td className="px-3 py-2">{i.content_status}</td><td className="px-3 py-2">{i.physical_condition}</td>
               <td className="px-3 py-2"><StatusBadge status={i.containers.status} /></td><td className="px-3 py-2 text-xs">{i.remarks}</td></tr>
           ))}</tbody></table>

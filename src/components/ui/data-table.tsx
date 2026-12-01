@@ -38,7 +38,7 @@ export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", too
       </div>
       <div className="overflow-auto scroll-thin" style={{ maxHeight }}>
         <table className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-10 bg-surface-2">
+          <thead className="sticky top-0 z-10 bg-surface">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => {
@@ -46,9 +46,9 @@ export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", too
                   const can = h.column.getCanSort();
                   const align = (h.column.columnDef.meta as { align?: string } | undefined)?.align;
                   return (
-                    <th key={h.id} className={cn("whitespace-nowrap border-b border-border px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted", align === "right" && "text-right")}>
+                    <th key={h.id} className={cn("eyebrow whitespace-nowrap border-b border-rule px-3 py-2 text-left font-medium text-muted", align === "right" && "text-right")}>
                       {h.isPlaceholder ? null : can ? (
-                        <button type="button" onClick={h.column.getToggleSortingHandler()} className={cn("inline-flex items-center gap-1 hover:text-foreground", align === "right" && "flex-row-reverse")}>
+                        <button type="button" onClick={h.column.getToggleSortingHandler()} className={cn("inline-flex cursor-pointer items-center gap-1 uppercase hover:text-foreground", align === "right" && "flex-row-reverse")}>
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           {sort === "asc" ? <ArrowUp className="size-3" /> : sort === "desc" ? <ArrowDown className="size-3" /> : <ArrowUpDown className="size-3 opacity-40" />}
                         </button>
@@ -62,7 +62,7 @@ export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", too
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} onClick={onRowClick ? () => onRowClick(r.original) : undefined}
-                className={cn("border-b border-border last:border-0 hover:bg-surface-2/70", onRowClick && "cursor-pointer", rowClassName?.(r.original))}>
+                className={cn("border-b border-border transition-colors last:border-0 hover:bg-surface-2", onRowClick && "cursor-pointer", rowClassName?.(r.original))}>
                 {r.getVisibleCells().map((c) => {
                   const align = (c.column.columnDef.meta as { align?: string } | undefined)?.align;
                   return <td key={c.id} className={cn("whitespace-nowrap px-3 py-2", align === "right" && "text-right num")}>{flexRender(c.column.columnDef.cell, c.getContext())}</td>;
@@ -75,7 +75,7 @@ export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", too
       </div>
       {total > 0 && (
         <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs text-muted no-print">
-          <span>{total.toLocaleString("id-ID")} baris · halaman {pageIndex + 1} / {Math.max(table.getPageCount(), 1)}</span>
+          <span className="num">{total.toLocaleString("id-ID")} baris · hal {pageIndex + 1}/{Math.max(table.getPageCount(), 1)}</span>
           <div className="flex gap-1">
             <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} aria-label="Sebelumnya"><ChevronLeft /></Button>
             <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} aria-label="Berikutnya"><ChevronRight /></Button>

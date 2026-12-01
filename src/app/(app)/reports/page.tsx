@@ -55,7 +55,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             {totals.length > 0 && <div className="flex flex-wrap gap-4 border-b border-border px-4 py-2 text-xs">{totals.map((t) => <span key={String(t.uom)}><b>{String(t.uom)}</b>: {def.sumColumns!.map((k) => `${def.columns.find((c) => c.key === k)?.label} ${fmtQty(t[k] as number)}`).join(" · ")}</span>)}</div>}
             {rows.length === 0 ? <EmptyState title="Tidak ada data" description="Ubah filter atau periode." /> : (
               <div className="max-h-[65vh] overflow-auto scroll-thin"><table className="w-full text-sm">
-                <thead className="sticky top-0 bg-surface-2 text-[11px] uppercase text-muted"><tr>{def.columns.map((c) => <th key={c.key} className={cn("whitespace-nowrap px-3 py-2 font-semibold", ["qty", "pct", "int"].includes(c.type ?? "") ? "text-right" : "text-left")}>{c.label}</th>)}</tr></thead>
+                <thead className="eyebrow sticky top-0 z-10 border-b border-rule bg-surface text-muted [&_th]:font-medium"><tr>{def.columns.map((c) => <th key={c.key} className={cn("whitespace-nowrap px-3 py-2 font-semibold", ["qty", "pct", "int"].includes(c.type ?? "") ? "text-right" : "text-left")}>{c.label}</th>)}</tr></thead>
                 <tbody>{rows.slice(0, 300).map((r, i) => <tr key={i} className="border-b border-border">{def.columns.map((c) => <td key={c.key} className={cn("whitespace-nowrap px-3 py-1.5", ["qty", "pct", "int"].includes(c.type ?? "") && "text-right num")}>{cell(c, r[c.key])}</td>)}</tr>)}</tbody>
               </table></div>
             )}

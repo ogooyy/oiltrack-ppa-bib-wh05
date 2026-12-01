@@ -30,10 +30,10 @@ function Clock({ shifts }: { shifts: ShiftDef[] }) {
   return (
     <div className="hidden items-center gap-3 text-xs lg:flex">
       <div className="text-right leading-tight">
-        <div className="font-medium">{new Intl.DateTimeFormat("id-ID", { timeZone: APP_TZ, weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(now)}</div>
+        <div className="font-medium cond">{new Intl.DateTimeFormat("id-ID", { timeZone: APP_TZ, weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(now)}</div>
         <div className="text-muted num">{new Intl.DateTimeFormat("id-ID", { timeZone: APP_TZ, hour: "2-digit", minute: "2-digit" }).format(now)} WITA</div>
       </div>
-      {sh && <span className="rounded-md bg-navy px-2 py-1 font-semibold text-white dark:bg-accent dark:text-navy">{sh.name} · {sh.start_time.slice(0, 5)}–{sh.end_time.slice(0, 5)}</span>}
+      {sh && <span className="mono flex items-center gap-1.5 rounded-sm border border-accent/50 bg-accent/10 px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-accent-ink"><span aria-hidden className="size-1.5 bg-accent" />{sh.name} <span className="text-muted">{sh.start_time.slice(0, 5)}–{sh.end_time.slice(0, 5)}</span></span>}
     </div>
   );
 }
@@ -61,14 +61,14 @@ function GlobalSearch() {
   }, [q]);
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex h-9 w-full max-w-md items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-muted hover:border-navy-2">
+      <button onClick={() => setOpen(true)} className="flex h-9 w-full max-w-md cursor-pointer items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-muted transition-colors hover:border-rule hover:text-foreground">
         <Search className="size-4" /><span className="truncate">Cari material, Fill Up, DN, MR, IBC, GT…</span>
-        <kbd className="ml-auto hidden rounded border border-border px-1.5 text-[10px] sm:inline">Ctrl K</kbd>
+        <kbd className="mono ml-auto hidden rounded-sm border border-rule bg-surface px-1.5 text-[10px] sm:inline">Ctrl K</kbd>
       </button>
       <D.Root open={open} onOpenChange={setOpen}>
         <D.Portal>
           <D.Overlay className="fixed inset-0 z-50 bg-black/40" />
-          <D.Content className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-surface shadow-2xl">
+          <D.Content className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-rule bg-surface shadow-[0_24px_48px_-24px_rgba(0,0,0,0.35)]">
             <D.Title className="sr-only">Global search</D.Title><D.Description className="sr-only">Cari data OILTRACK</D.Description>
             <Command shouldFilter={false}>
               <div className="flex items-center gap-2 border-b border-border px-3"><Search className="size-4 text-muted" />
@@ -80,7 +80,7 @@ function GlobalSearch() {
                 {hits.map((h) => (
                   <Command.Item key={h.kind + h.ref_id} value={h.kind + h.ref_id} onSelect={() => { setOpen(false); router.push(h.link); }}
                     className="flex cursor-pointer items-center gap-3 rounded px-3 py-2 text-sm data-[selected=true]:bg-surface-2">
-                    <span className="w-28 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted">{h.kind}</span>
+                    <span className="eyebrow w-28 shrink-0 text-muted">{h.kind}</span>
                     <span className="font-medium">{h.label}</span><span className="truncate text-xs text-muted">{h.sublabel}</span>
                   </Command.Item>
                 ))}
@@ -110,20 +110,20 @@ function Notifications() {
     <P.Root>
       <P.Trigger className="relative rounded-md p-2 hover:bg-surface-2" aria-label="Notifikasi">
         <Bell className="size-5" />
-        {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
+        {unread > 0 && <span className="mono absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-accent px-1 text-[10px] font-semibold text-navy">{unread > 99 ? "99+" : unread}</span>}
       </P.Trigger>
       <P.Portal>
-        <P.Content align="end" sideOffset={8} className="z-50 w-[22rem] max-w-[calc(100vw-1rem)] rounded-lg border border-border bg-surface shadow-xl">
+        <P.Content align="end" sideOffset={8} className="z-50 w-[22rem] max-w-[calc(100vw-1rem)] rounded-lg border border-rule bg-surface shadow-[0_16px_32px_-16px_rgba(0,0,0,0.3)]">
           <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <span className="text-sm font-semibold">Notifikasi</span>
-            {unread > 0 && <button onClick={markAll} className="flex items-center gap-1 text-xs text-navy-2 hover:underline dark:text-accent"><CheckCheck className="size-3.5" /> Tandai dibaca</button>}
+            {unread > 0 && <button onClick={markAll} className="flex cursor-pointer items-center gap-1 text-xs text-accent-ink hover:underline"><CheckCheck className="size-3.5" /> Tandai dibaca</button>}
           </div>
           <div className="max-h-[60vh] overflow-y-auto scroll-thin">
             {items.length === 0 && <p className="px-4 py-8 text-center text-xs text-muted">Tidak ada notifikasi.</p>}
             {items.map((n) => (
               <button key={n.id} onClick={async () => { await supabaseBrowser().rpc("mark_notifications_read", { p_ids: [n.id] }); if (n.link) router.push(n.link); load(); }}
                 className={cn("flex w-full gap-3 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-surface-2", n.is_resolved && "opacity-55")}>
-                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.severity === "CRITICAL" ? "bg-danger" : n.severity === "WARNING" ? "bg-warning" : "bg-navy-2", n.is_read && "opacity-30")} />
+                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.severity === "CRITICAL" ? "bg-danger" : n.severity === "WARNING" ? "bg-warning" : "bg-foreground/40", n.is_read && "opacity-30")} />
                 <span className="min-w-0">
                   <span className={cn("block truncate text-sm", !n.is_read && "font-semibold")}>{n.title}</span>
                   {n.message && <span className="block truncate text-xs text-muted">{n.message}</span>}
@@ -143,9 +143,9 @@ export function Topbar({ user, shifts, onMenu }: { user: { name: string; email: 
   const router = useRouter();
   const logout = async () => { await supabaseBrowser().auth.signOut(); router.replace("/login"); router.refresh(); };
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-3 backdrop-blur sm:px-5 no-print">
+    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-background/95 px-3 backdrop-blur-sm sm:px-6 no-print">
       <button onClick={onMenu} className="rounded-md p-2 hover:bg-surface-2 lg:hidden" aria-label="Buka menu"><Menu className="size-5" /></button>
-      <div className="flex-1"><GlobalSearch /></div>
+      <div className="min-w-0 flex-1"><GlobalSearch /></div>
       <RealtimeIndicator />
       <Clock shifts={shifts} />
       <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="rounded-md p-2 hover:bg-surface-2" aria-label="Ganti tema">
@@ -154,11 +154,11 @@ export function Topbar({ user, shifts, onMenu }: { user: { name: string; email: 
       <Notifications />
       <DM.Root>
         <DM.Trigger className="flex items-center gap-2 rounded-md p-1 pr-2 hover:bg-surface-2">
-          <span className="flex size-8 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">{user.name.slice(0, 2).toUpperCase()}</span>
+          <span className="mono flex size-8 items-center justify-center rounded-sm bg-navy text-xs font-semibold text-white ring-1 ring-inset ring-white/10">{user.name.slice(0, 2).toUpperCase()}</span>
           <span className="hidden text-left leading-tight xl:block"><span className="block text-xs font-semibold">{user.name}</span><span className="block text-[10px] text-muted">{user.roles.join(", ").replaceAll("_", " ") || "No role"}</span></span>
         </DM.Trigger>
         <DM.Portal>
-          <DM.Content align="end" sideOffset={8} className="z-50 min-w-56 rounded-lg border border-border bg-surface p-1 shadow-xl">
+          <DM.Content align="end" sideOffset={8} className="z-50 min-w-56 rounded-lg border border-rule bg-surface p-1 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.3)]">
             <div className="px-3 py-2"><div className="text-sm font-semibold">{user.name}</div><div className="text-xs text-muted">{user.email}</div></div>
             <DM.Separator className="my-1 h-px bg-border" />
             <DM.Item asChild><Link href="/profile" className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-2"><User className="size-4" /> Profil & password</Link></DM.Item>

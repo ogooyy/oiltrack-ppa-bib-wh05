@@ -114,7 +114,7 @@ export function ReceivingForm({ vendors, materials, outstanding, containers, def
   return (
     <div className="space-y-4">
       {restored && (
-        <div className="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="flex items-center justify-between rounded-md border border-warning/40 border-l-[3px] border-l-warning bg-warning/10 px-4 py-2 text-sm text-foreground">
           Draft sebelumnya dipulihkan dari perangkat ini (belum diposting).
           <Button size="sm" variant="ghost" onClick={clear}><RotateCcw /> Kosongkan</Button>
         </div>

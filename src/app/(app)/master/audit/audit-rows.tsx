@@ -17,7 +17,7 @@ export function AuditRows({ rows, names }: { rows: Log[]; names: Record<string, 
   return (
     <>
       <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-        <thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Waktu", "User", "Aksi", "Modul", "Record", "Alasan"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+        <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Waktu", "User", "Aksi", "Modul", "Record", "Alasan"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id} onClick={() => setSel(r)} className="cursor-pointer border-b border-border hover:bg-surface-2/70">
             <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{fmtDateTime(r.occurred_at)}</td>

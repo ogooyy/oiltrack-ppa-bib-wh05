@@ -20,7 +20,7 @@ export function FilterBar({ dateRange = true, selects = [], defaults }: { dateRa
     router.replace(`${path}?${n.toString()}`, { scroll: false });
   };
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-3 no-print">
+    <div className="mb-4 flex flex-wrap items-end gap-3 border-b border-border pb-4 no-print">
       {dateRange && (<>
         <div className="flex flex-col gap-1"><Label>Dari</Label><Input type="date" value={get("from")} onChange={(e) => set("from", e.target.value)} className="h-9 w-40" /></div>
         <div className="flex flex-col gap-1"><Label>Sampai</Label><Input type="date" value={get("to")} onChange={(e) => set("to", e.target.value)} className="h-9 w-40" /></div>

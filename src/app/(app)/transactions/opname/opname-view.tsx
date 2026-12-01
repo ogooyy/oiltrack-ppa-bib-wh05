@@ -52,7 +52,7 @@ export function OpnameView({ opnames, stock, locations, canApprove }: { opnames:
       <Card>
         <CardHeader title="Riwayat opname" />
         {opnames.length === 0 ? <EmptyState title="Belum ada stock opname" /> : (
-          <table className="w-full text-sm"><thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["No", "Waktu", "Lokasi", "PIC", "Item", "Selisih", "Status"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+          <table className="w-full text-sm"><thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["No", "Waktu", "Lokasi", "PIC", "Item", "Selisih", "Status"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
             <tbody>{opnames.map((o) => { const v = o.stock_opname_items.filter((i) => Number(i.variance_qty) !== 0).length; return (
               <tr key={o.id} onClick={() => setSel(o)} className="cursor-pointer border-b border-border hover:bg-surface-2/70"><td className="px-3 py-2 font-mono text-xs font-semibold">{o.opname_no}</td><td className="px-3 py-2 text-xs">{fmtDateTime(o.counted_at)}</td>
                 <td className="px-3 py-2">{o.locations.code}</td><td className="px-3 py-2">{o.pic_name}</td><td className="px-3 py-2">{o.stock_opname_items.length}</td><td className={cn("px-3 py-2", v && "font-semibold text-danger")}>{v}</td><td className="px-3 py-2"><StatusBadge status={o.status} /></td></tr>); })}</tbody></table>
@@ -67,7 +67,7 @@ export function OpnameView({ opnames, stock, locations, canApprove }: { opnames:
           <FilePicker label="Foto bukti" files={files} onChange={setFiles} accept="image/*,application/pdf" capture />
         </div>
         <div className="max-h-[55vh] overflow-auto scroll-thin"><table className="w-full text-sm">
-          <thead className="sticky top-0 bg-surface-2 text-[11px] uppercase text-muted"><tr><th className="px-2 py-1 text-left">Material</th><th className="px-2 py-1 text-right">System{loc !== locations.find((l) => l.code === "WH05")?.id && " (WH05)"}</th><th className="px-2 py-1 text-right">Physical</th><th className="px-2 py-1 text-right">Variance</th><th className="px-2 py-1 text-left">Alasan</th></tr></thead>
+          <thead className="eyebrow sticky top-0 z-10 border-b border-rule bg-surface text-muted [&_th]:font-medium"><tr><th className="px-2 py-1 text-left">Material</th><th className="px-2 py-1 text-right">System{loc !== locations.find((l) => l.code === "WH05")?.id && " (WH05)"}</th><th className="px-2 py-1 text-right">Physical</th><th className="px-2 py-1 text-right">Variance</th><th className="px-2 py-1 text-left">Alasan</th></tr></thead>
           <tbody>{stock.filter((s) => s.is_active).map((s) => { const p = phys[s.material_id]; const v = p !== undefined && p !== "" ? Number(p) - Number(s.current_qty) : null; return (
             <tr key={s.material_id} className="border-b border-border"><td className="px-2 py-1.5"><span className="font-mono text-xs font-semibold">{s.material_code}</span> <span className="text-xs text-muted">{s.description}</span></td>
               <td className="px-2 py-1.5 text-right num">{fmtQty(s.current_qty, s.uom)}</td>
@@ -81,7 +81,7 @@ export function OpnameView({ opnames, stock, locations, canApprove }: { opnames:
       <Modal open={!!sel} onOpenChange={(o) => !o && setSel(null)} title={sel?.opname_no ?? ""} size="lg" description={sel ? `${sel.locations.code} · ${fmtDateTime(sel.counted_at)} · ${sel.pic_name ?? ""}` : undefined}
         footer={canApprove && sel?.status === "SUBMITTED" ? <><Button variant="danger" onClick={() => setReject(true)}><XCircle /> Reject</Button><Button variant="success" onClick={() => approve(true).catch(() => {})}><CheckCircle2 /> Approve & posting adjustment</Button></> : undefined}>
         {sel && (<div className="space-y-4">
-          <table className="w-full text-sm"><thead className="text-[11px] uppercase text-muted"><tr><th className="py-1 text-left">Material</th><th className="text-right">System</th><th className="text-right">Physical</th><th className="text-right">Variance</th><th className="pl-3 text-left">Alasan</th></tr></thead>
+          <table className="w-full text-sm"><thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr><th className="py-1 text-left">Material</th><th className="text-right">System</th><th className="text-right">Physical</th><th className="text-right">Variance</th><th className="pl-3 text-left">Alasan</th></tr></thead>
             <tbody>{sel.stock_opname_items.map((i) => <tr key={i.id} className="border-t border-border"><td className="py-1.5 font-mono text-xs">{i.materials.material_code}</td><td className="text-right num">{fmtQty(i.system_qty)}</td><td className="text-right num">{fmtQty(i.physical_qty)}</td>
               <td className={cn("text-right num font-semibold", Number(i.variance_qty) < 0 ? "text-danger" : Number(i.variance_qty) > 0 ? "text-success" : "")}>{fmtQty(i.variance_qty, i.materials.base_uom)}</td><td className="pl-3 text-xs">{i.reason}</td></tr>)}</tbody></table>
           <AttachmentList entityType="OPNAME" entityId={sel.id} />

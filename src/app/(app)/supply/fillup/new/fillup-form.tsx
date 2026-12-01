@@ -60,7 +60,7 @@ export function FillupForm({ vendors, suggestions }: { vendors: Vendor[]; sugges
           actions={<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Tampilkan semua material</label>} />
         <div className="max-h-[60vh] overflow-auto scroll-thin">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Material", "Current", "Safety", "Avg/day", "Outstanding", "Max", "Suggested", "Requested"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-semibold ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
+            <thead className="eyebrow sticky top-0 z-10 border-b border-rule bg-surface text-muted [&_th]:font-medium"><tr>{["Material", "Current", "Safety", "Avg/day", "Outstanding", "Max", "Suggested", "Requested"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-semibold ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
             <tbody>{list.map((s) => (
               <tr key={s.material_id} className="border-b border-border">
                 <td className="px-3 py-2"><span className="font-mono text-xs font-semibold">{s.material_code}</span> <span className="text-xs text-muted">{s.description}</span>
@@ -70,7 +70,7 @@ export function FillupForm({ vendors, suggestions }: { vendors: Vendor[]; sugges
                 <td className="px-3 py-2 text-right num">{fmtQty(s.avg_daily_consumption)}</td><td className="px-3 py-2 text-right num">{fmtQty(s.open_outstanding)}</td>
                 <td className="px-3 py-2 text-right num">{fmtQty(s.max_stock)}</td>
                 <td className="px-3 py-2 text-right num">{s.suggested_qty === null ? <span className="text-xs text-muted">max belum diisi</span> :
-                  <button className="font-semibold text-navy-2 underline-offset-2 hover:underline dark:text-accent" onClick={() => setQty({ ...qty, [s.material_id]: String(s.suggested_qty) })}>{fmtQty(s.suggested_qty)}</button>}</td>
+                  <button className="font-semibold text-accent-ink underline-offset-2 hover:underline" onClick={() => setQty({ ...qty, [s.material_id]: String(s.suggested_qty) })}>{fmtQty(s.suggested_qty)}</button>}</td>
                 <td className="w-32 px-3 py-2"><Input type="number" min="0" step="any" inputMode="decimal" className="h-9 text-right" value={qty[s.material_id] ?? ""} onChange={(e) => setQty({ ...qty, [s.material_id]: e.target.value })} /></td>
               </tr>
             ))}</tbody>
@@ -78,7 +78,7 @@ export function FillupForm({ vendors, suggestions }: { vendors: Vendor[]; sugges
           {list.length === 0 && <p className="p-6 text-center text-sm text-muted">Tidak ada material untuk vendor ini. Centang “Tampilkan semua material”.</p>}
         </div>
       </Card>
-      {overOrder.length > 0 && <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"><AlertTriangle className="size-4 shrink-0" /> {overOrder.length} material sudah ada di Fill Up aktif lain. Periksa agar tidak over-order.</div>}
+      {overOrder.length > 0 && <div className="flex gap-2 rounded-md border border-warning/40 border-l-[3px] border-l-warning bg-warning/10 p-3 text-sm text-foreground"><AlertTriangle className="size-4 shrink-0" /> {overOrder.length} material sudah ada di Fill Up aktif lain. Periksa agar tidak over-order.</div>}
       {err && <ErrorState message={err} />}
       <div className="flex justify-end gap-2">
         <Button variant="outline" loading={busy === "draft"} disabled={!!busy} onClick={() => save(false)}>Simpan draft</Button>

@@ -17,7 +17,7 @@ export default async function SetupPage() {
       {!configured ? (
         <p className="text-sm text-muted">Server belum memiliki <code>SUPABASE_SECRET_KEY</code> dan <code>SETUP_TOKEN</code>. Tambahkan di Vercel Environment Variables lalu redeploy.</p>
       ) : exists ? (
-        <p className="text-sm text-muted">Super Admin sudah dibuat. Halaman ini tidak berlaku lagi. <Link href="/login" className="text-navy-2 underline">Ke halaman login</Link>.</p>
+        <p className="text-sm text-muted">Super Admin sudah dibuat. Halaman ini tidak berlaku lagi. <Link href="/login" className="text-accent-ink underline">Ke halaman login</Link>.</p>
       ) : <SetupForm />}
     </AuthCard>
   );

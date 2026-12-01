@@ -32,7 +32,7 @@ export function TransferDetail({ h, discrepancies, perms }: { h: H; discrepancie
       <PageHeader title={h.transfer_no} description={`WH05 → ${h.lube_stations.code} · ${h.lube_stations.name} · ${fmtDateTime(h.transfer_date)}`}
         actions={<Button variant="outline" size="sm" asChild><a href={`/api/documents/tf/${h.id}`} target="_blank" rel="noreferrer"><FileText /> Transfer Form {doc?.doc_no ? `(${doc.doc_no})` : ""}</a></Button>} />
       <div className="flex flex-wrap items-center gap-2"><StatusBadge status={h.status} />{h.has_discrepancy && <Badge tone="danger">Ada selisih</Badge>}
-        {h.delivery_notes && <Link href={`/containers/dn/${h.delivery_notes.id}`} className="text-xs text-navy-2 underline dark:text-accent">DN {h.delivery_notes.dn_no}</Link>}</div>
+        {h.delivery_notes && <Link href={`/containers/dn/${h.delivery_notes.id}`} className="text-xs text-accent-ink underline">DN {h.delivery_notes.dn_no}</Link>}</div>
       <Card className="flex flex-wrap gap-2 p-3">
         {perms.supervisor && h.status === "DRAFT" && <Button variant="success" loading={busy} onClick={() => act("APPROVE")}><CheckCircle2 /> Approve</Button>}
         {perms.ops && h.status === "APPROVED" && <Button loading={busy} onClick={() => act("DISPATCH")}><Truck /> Dispatch (stok WH05 → lube station)</Button>}
@@ -44,7 +44,7 @@ export function TransferDetail({ h, discrepancies, perms }: { h: H; discrepancie
       </Card>
       <Card>
         <CardHeader title="Material" />
-        <table className="w-full text-sm"><thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Material", "Qty", "IBC/GT", "Catatan"].map((x, i) => <th key={i} className={`px-3 py-2 font-semibold ${i === 1 ? "text-right" : "text-left"}`}>{x}</th>)}</tr></thead>
+        <table className="w-full text-sm"><thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Material", "Qty", "IBC/GT", "Catatan"].map((x, i) => <th key={i} className={`px-3 py-2 font-semibold ${i === 1 ? "text-right" : "text-left"}`}>{x}</th>)}</tr></thead>
           <tbody>{items.map((i) => (
             <tr key={i.id} className="border-b border-border"><td className="px-3 py-2"><span className="font-mono text-xs font-semibold">{i.materials.material_code}</span> <span className="text-xs text-muted">{i.materials.description}</span></td>
               <td className="px-3 py-2 text-right num">{fmtQty(i.qty, i.uom)}</td><td className="px-3 py-2 font-mono text-xs">{i.containers?.serial_no}</td><td className="px-3 py-2 text-xs">{i.notes}</td></tr>

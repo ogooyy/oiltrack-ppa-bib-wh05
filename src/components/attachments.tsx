@@ -46,7 +46,7 @@ export function AttachmentList({ entityType, entityId, uploadCategory, uploadLab
     <div className="space-y-2">
       {items === null ? <p className="text-xs text-muted">Memuat lampiran…</p> : items.length === 0 ? <p className="text-xs text-muted">Belum ada lampiran.</p> : (
         <ul className="space-y-1">{items.map((a) => (
-          <li key={a.id}><button onClick={() => open(a)} className="flex items-center gap-2 text-sm text-navy-2 hover:underline dark:text-accent">
+          <li key={a.id}><button onClick={() => open(a)} className="flex items-center gap-2 text-sm text-accent-ink hover:underline">
             {a.mime_type?.startsWith("image/") ? <ImageIcon className="size-4" /> : <FileText className="size-4" />}{a.file_name}<ExternalLink className="size-3" />
             <span className="text-xs text-muted">{a.category} · {fmtDateTime(a.created_at)}</span></button></li>
         ))}</ul>

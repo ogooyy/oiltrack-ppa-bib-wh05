@@ -17,7 +17,7 @@ export function Modal({ open, onOpenChange, title, description, children, footer
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <D.Content className={cn("fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-border bg-surface shadow-xl", w)}>
+        <D.Content className={cn("fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-rule bg-surface shadow-[0_24px_48px_-24px_rgba(0,0,0,0.35)]", w)}>
           <div className="flex items-start justify-between border-b border-border px-5 py-4">
             <div>
               <D.Title className="text-base font-semibold">{title}</D.Title>
@@ -40,7 +40,7 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <D.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col border-l border-border bg-surface shadow-xl">
+        <D.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col border-l border-border bg-surface shadow-[0_16px_32px_-16px_rgba(0,0,0,0.3)]">
           <div className="flex items-start justify-between border-b border-border px-5 py-4">
             <div>
               <D.Title className="text-base font-semibold">{title}</D.Title>
@@ -103,7 +103,7 @@ export function Combobox({ options, value, onChange, placeholder = "Pilih…", s
         </button>
       </P.Trigger>
       <P.Portal>
-        <P.Content align="start" sideOffset={4} className="z-50 w-[var(--radix-popover-trigger-width)] min-w-64 rounded-md border border-border bg-surface p-0 shadow-lg">
+        <P.Content align="start" sideOffset={4} className="z-50 w-[var(--radix-popover-trigger-width)] min-w-64 rounded-md border border-border bg-surface p-0 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.3)]">
           <Command filter={(v, s, k) => ((v + " " + (k ?? []).join(" ")).toLowerCase().includes(s.toLowerCase()) ? 1 : 0)}>
             <Command.Input placeholder={searchPlaceholder} className="h-10 w-full border-b border-border bg-transparent px-3 text-sm outline-none" />
             <Command.List className="max-h-72 overflow-y-auto p-1 scroll-thin">

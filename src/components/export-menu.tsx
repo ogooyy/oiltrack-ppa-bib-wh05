@@ -19,7 +19,7 @@ export function ExportMenu({ report, extra }: { report: string; extra?: Record<s
     <DM.Root>
       <DM.Trigger asChild><Button variant="outline" size="sm"><Download /> Export</Button></DM.Trigger>
       <DM.Portal>
-        <DM.Content align="end" sideOffset={6} className="z-50 min-w-44 rounded-lg border border-border bg-surface p-1 shadow-xl">
+        <DM.Content align="end" sideOffset={6} className="z-50 min-w-44 rounded-lg border border-border bg-surface p-1 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.3)]">
           <DM.Item asChild><a className={item} href={href("xlsx")}><FileSpreadsheet className="size-4 text-success" /> Excel (.xlsx)</a></DM.Item>
           <DM.Item asChild><a className={item} href={href("csv")}><Sheet className="size-4" /> CSV</a></DM.Item>
           <DM.Item asChild><a className={item} href={href("pdf")} target="_blank" rel="noreferrer"><FileText className="size-4 text-danger" /> PDF</a></DM.Item>

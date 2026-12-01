@@ -77,7 +77,7 @@ export function FillupDetail({ h, items, history, confirmations, emails, allocat
           <Card>
             <CardHeader title="Material" description="Outstanding = approved requested − accepted received − cancelled" />
             <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-              <thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Material", "Requested", "Received", "Cancelled", "Outstanding", "Required", ""].map((x, i) => <th key={i} className={cn("whitespace-nowrap px-3 py-2 font-semibold", i && i < 5 ? "text-right" : "text-left")}>{x}</th>)}</tr></thead>
+              <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Material", "Requested", "Received", "Cancelled", "Outstanding", "Required", ""].map((x, i) => <th key={i} className={cn("whitespace-nowrap px-3 py-2 font-semibold", i && i < 5 ? "text-right" : "text-left")}>{x}</th>)}</tr></thead>
               <tbody>{items.map((i) => { const o = i.requested_qty - i.received_qty - i.cancelled_qty; return (
                 <tr key={i.id} className="border-b border-border">
                   <td className="px-3 py-2"><span className="font-mono text-xs font-semibold">{i.materials.material_code}</span> <span className="text-xs text-muted">{i.materials.description}</span></td>
@@ -93,7 +93,7 @@ export function FillupDetail({ h, items, history, confirmations, emails, allocat
             {allocations.length === 0 ? <p className="p-4 text-sm text-muted">Belum ada penerimaan.</p> : (
               <table className="w-full text-sm"><tbody>{allocations.map((a, i) => { const rh = (a.receiving_items as R)?.receiving_headers as R; const it = items.find((x) => x.id === a.fillup_item_id); return (
                 <tr key={i} className={cn("border-b border-border", Boolean(a.is_reversed) && "line-through opacity-50")}><td className="px-4 py-2 text-xs text-muted">{fmtDateTime(rh?.received_at as string)}</td>
-                  <td className="px-2 py-2"><Link className="font-mono text-xs text-navy-2 underline dark:text-accent" href={`/transactions/history?ref=${rh?.receiving_no}`}>{String(rh?.receiving_no)}</Link></td>
+                  <td className="px-2 py-2"><Link className="font-mono text-xs text-accent-ink underline" href={`/transactions/history?ref=${rh?.receiving_no}`}>{String(rh?.receiving_no)}</Link></td>
                   <td className="px-2 py-2 text-xs">DO {String(rh?.vendor_do_no)}</td><td className="px-2 py-2 font-mono text-xs">{it?.materials.material_code}</td>
                   <td className="px-4 py-2 text-right num">{fmtQty(a.qty as number, it?.uom)}</td></tr>); })}</tbody></table>
             )}

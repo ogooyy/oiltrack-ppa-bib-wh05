@@ -51,7 +51,7 @@ export function HistoryRows({ rows, canReverse }: { rows: MvRow[]; canReverse: b
     <>
       <div className="overflow-x-auto scroll-thin">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-surface-2 text-[11px] uppercase tracking-wide text-muted">
+          <thead className="eyebrow sticky top-0 z-10 border-b border-rule bg-surface text-muted [&_th]:font-medium">
             <tr>{["Waktu", "Op. Date / Shift", "Lokasi", "Material", "Jenis", "Qty", "Saldo", "Referensi"].map((h) => <th key={h} className={cn("whitespace-nowrap px-3 py-2 text-left font-semibold", (h === "Qty" || h === "Saldo") && "text-right")}>{h}</th>)}</tr>
           </thead>
           <tbody>{rows.map((r) => (
@@ -85,9 +85,9 @@ export function HistoryRows({ rows, canReverse }: { rows: MvRow[]; canReverse: b
               {Boolean(doc.reason) && <div className="col-span-2"><div className="text-xs text-muted">Reason</div>{String(doc.reason)}</div>}
               {Boolean(doc.reversal_reason) && <div className="col-span-2 text-danger"><div className="text-xs">Alasan reversal</div>{String(doc.reversal_reason)} · {fmtDateTime(doc.reversed_at as string)}</div>}
               {Array.isArray(doc.material_requests) && doc.material_requests[0] ? (
-                <div><div className="text-xs text-muted">MR</div><a className="font-mono text-navy-2 underline dark:text-accent" href={`/documents/mr/${(doc.material_requests[0] as { id: string }).id}`}>{(doc.material_requests[0] as { mr_no: string }).mr_no}</a></div>
+                <div><div className="text-xs text-muted">MR</div><a className="font-mono text-accent-ink underline" href={`/documents/mr/${(doc.material_requests[0] as { id: string }).id}`}>{(doc.material_requests[0] as { mr_no: string }).mr_no}</a></div>
               ) : doc.material_requests && !Array.isArray(doc.material_requests) ? (
-                <div><div className="text-xs text-muted">MR</div><a className="font-mono text-navy-2 underline dark:text-accent" href={`/documents/mr/${(doc.material_requests as { id: string }).id}`}>{(doc.material_requests as { mr_no: string }).mr_no}</a></div>
+                <div><div className="text-xs text-muted">MR</div><a className="font-mono text-accent-ink underline" href={`/documents/mr/${(doc.material_requests as { id: string }).id}`}>{(doc.material_requests as { mr_no: string }).mr_no}</a></div>
               ) : null}
             </div>
             {doc.items && (

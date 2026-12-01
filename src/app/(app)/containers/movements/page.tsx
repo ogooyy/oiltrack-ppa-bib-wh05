@@ -24,10 +24,10 @@ export default async function MovementsPage({ searchParams }: PageProps<"/contai
       <Card>
         {(data ?? []).length === 0 ? <EmptyState title="Tidak ada pergerakan" /> : (
           <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-            <thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Waktu", "Container", "Pergerakan", "Dari", "Ke", "Status", "Isi", "Custody", "Ref"].map((h) => <th key={h} className="whitespace-nowrap px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+            <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Waktu", "Container", "Pergerakan", "Dari", "Ke", "Status", "Isi", "Custody", "Ref"].map((h) => <th key={h} className="whitespace-nowrap px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
             <tbody>{(data ?? []).map((m) => { const c = m.containers as unknown as { id: string; container_type: string; serial_no: string }; return (
               <tr key={m.id} className="border-b border-border"><td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{fmtDateTime(m.moved_at)}</td>
-                <td className="px-3 py-2"><Link className="font-mono text-xs font-semibold text-navy-2 underline dark:text-accent" href={`/containers/${c.id}`}>{c.container_type === "IBC" ? "IBC" : "GT"} {c.serial_no}</Link></td>
+                <td className="px-3 py-2"><Link className="font-mono text-xs font-semibold text-accent-ink underline" href={`/containers/${c.id}`}>{c.container_type === "IBC" ? "IBC" : "GT"} {c.serial_no}</Link></td>
                 <td className="px-3 py-2 text-xs">{m.movement_kind.replaceAll("_", " ")}</td><td className="px-3 py-2 text-xs">{(m.from as unknown as { name: string } | null)?.name}</td><td className="px-3 py-2 text-xs">{(m.to as unknown as { name: string } | null)?.name}</td>
                 <td className="px-3 py-2"><StatusBadge status={m.to_status} /></td><td className="px-3 py-2 text-xs">{m.content_status}</td><td className="px-3 py-2 text-xs">{m.custody}</td>
                 <td className="px-3 py-2 font-mono text-xs">{m.ref_no ?? m.notes}</td></tr>); })}</tbody></table></div>

@@ -8,7 +8,7 @@ import { Button, Field, Input, ErrorState } from "@/components/ui/primitives";
 export function SetupForm() {
   const [state, action, pending] = useActionState(setupAction, undefined);
   if (state?.ok) return (
-    <div className="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-900 dark:border-green-900 dark:bg-green-950/40 dark:text-green-200">
+    <div className="rounded-md border border-success/35 border-l-[3px] border-l-success bg-success/10 p-4 text-sm text-foreground">
       Super Admin berhasil dibuat. <Link href="/login" className="font-semibold underline">Login sekarang</Link>.
     </div>
   );

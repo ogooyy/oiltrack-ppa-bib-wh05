@@ -30,25 +30,26 @@ export function Sidebar({ roles, mobileOpen, onMobileClose }: { roles: RoleCode[
 
   const body = (isMobile: boolean) => (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between px-4">
+      <div className="flex h-14 items-center justify-between border-b border-white/[0.06] px-4">
         <Link href="/dashboard" onClick={onMobileClose}><Logo collapsed={!isMobile && collapsed} /></Link>
         {isMobile && <button onClick={onMobileClose} className="rounded p-1 text-sidebar-fg hover:bg-sidebar-active" aria-label="Tutup menu"><X className="size-5" /></button>}
       </div>
       <nav className="flex-1 overflow-y-auto px-2 pb-4 scroll-thin" aria-label="Navigasi utama">
-        {NAV.map((g) => {
+        {NAV.map((g, gi) => {
           const items = g.items.filter((i) => visible(i.roles));
           if (!items.length) return null;
           return (
             <div key={g.label} className="mt-4">
-              {(!collapsed || isMobile) && <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-fg/60">{g.label}</div>}
+              {(!collapsed || isMobile) ? <div className="eyebrow flex items-center gap-2 px-3 pb-1.5 text-sidebar-fg/55"><span className="text-accent/80">{String(gi + 1).padStart(2, "0")}</span>{g.label}</div> : <div className="mx-auto mb-1 h-px w-6 bg-white/10" />}
               {items.map((i) => {
                 const active = isActive(i.href, path, search);
                 return (
                   <Link key={i.href} href={i.href} onClick={onMobileClose} title={collapsed && !isMobile ? i.label : undefined}
-                    className={cn("group relative flex items-center gap-3 rounded-md px-3 py-2 text-[13px] text-sidebar-fg transition-colors hover:bg-sidebar-active hover:text-white",
+                    aria-current={active ? "page" : undefined}
+                    className={cn("group relative flex items-center gap-3 rounded-sm px-3 py-[7px] text-[13px] text-sidebar-fg transition-colors hover:bg-sidebar-active hover:text-white",
                       active && "bg-sidebar-active font-medium text-white", collapsed && !isMobile && "justify-center px-0")}>
-                    {active && <span className="absolute left-0 top-1.5 h-[calc(100%-12px)] w-0.5 rounded-r bg-accent" />}
-                    <i.icon className="size-4 shrink-0" />
+                    {active && <span className="absolute inset-y-1 left-0 w-[3px] bg-accent" />}
+                    <i.icon className={cn("size-4 shrink-0", active ? "text-accent" : "opacity-70 group-hover:opacity-100")} strokeWidth={1.75} />
                     {(!collapsed || isMobile) && <span className="truncate">{i.label}</span>}
                   </Link>
                 );
@@ -58,8 +59,8 @@ export function Sidebar({ roles, mobileOpen, onMobileClose }: { roles: RoleCode[
         })}
       </nav>
       {!isMobile && (
-        <button onClick={toggle} className="flex h-11 items-center gap-2 border-t border-white/10 px-4 text-xs text-sidebar-fg hover:text-white" aria-label="Collapse sidebar">
-          {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" /> Collapse</>}
+        <button onClick={toggle} className="eyebrow flex h-11 cursor-pointer items-center gap-2 border-t border-white/[0.06] px-4 text-sidebar-fg hover:text-white" aria-label="Ciutkan sidebar">
+          {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" /> Ciutkan</>}
         </button>
       )}
     </div>

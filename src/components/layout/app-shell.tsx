@@ -20,9 +20,9 @@ export function AppShell({ children, user, shifts }: {
         </React.Suspense>
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar user={user} shifts={shifts} onMenu={() => setMobileOpen(true)} />
-          <main className="flex-1 px-3 py-5 sm:px-6">{children}</main>
-          <footer className="border-t border-border px-6 py-3 text-[11px] text-muted no-print">
-            OILTRACK · PT Putra Perkasa Abadi · Jobsite Borneo Indobara (BIB) · SCM · Warehouse WH05 · Waktu ditampilkan dalam WITA (UTC+8)
+          <main className="flex-1 px-3 py-6 sm:px-6 lg:px-8">{children}</main>
+          <footer className="eyebrow flex flex-wrap justify-between gap-2 border-t border-border px-6 py-3 text-muted/80 no-print lg:px-8">
+            <span>PT Putra Perkasa Abadi · Jobsite BIB · SCM · WH05</span><span>Waktu WITA (UTC+8)</span>
           </footer>
         </div>
       </div>

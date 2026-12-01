@@ -57,12 +57,12 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 export function RealtimeIndicator() {
   const { status, lastSynced } = useRealtime();
   const color = status === "connected" ? "bg-success" : status === "reconnecting" ? "bg-warning animate-pulse" : "bg-danger";
-  const label = status === "connected" ? "Connected" : status === "reconnecting" ? "Reconnecting" : "Disconnected";
+  const label = status === "connected" ? "Live" : status === "reconnecting" ? "Menyambung" : "Offline";
   return (
-    <div className="hidden items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs md:flex" title={lastSynced ? `Last synced ${lastSynced.toLocaleTimeString("id-ID")}` : undefined}>
-      <span className={`size-2 rounded-full ${color}`} />
+    <div className="mono hidden items-center gap-2 text-[11px] uppercase tracking-wide md:flex" title={lastSynced ? `Sinkron terakhir ${lastSynced.toLocaleTimeString("id-ID")}` : undefined}>
+      <span className={`size-1.5 rounded-full ${color}`} />
       <span className="font-medium">{label}</span>
-      {lastSynced && <span className="text-muted">· {lastSynced.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>}
+      {lastSynced && <span className="text-muted">{lastSynced.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>}
     </div>
   );
 }

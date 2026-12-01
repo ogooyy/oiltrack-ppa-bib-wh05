@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import "@fontsource-variable/ibm-plex-sans/standard.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import { Providers } from "@/components/layout/providers";
 import "./globals.css";
 
@@ -11,14 +13,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#102C46" }, { media: "(prefers-color-scheme: dark)", color: "#08131F" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#191917" }, { media: "(prefers-color-scheme: dark)", color: "#0C0C0B" }],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
+    <html lang="id" suppressHydrationWarning className="h-full antialiased">
       <body className="min-h-full">
         <Providers>{children}</Providers>
       </body>

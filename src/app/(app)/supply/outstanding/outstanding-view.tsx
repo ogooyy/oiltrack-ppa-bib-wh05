@@ -40,11 +40,11 @@ export function OutstandingView({ rows }: { rows: Row[] }) {
       <button key={k} onClick={() => setGroup(k)} className={cn("rounded-md border px-2.5 py-1 text-xs font-medium", group === k ? "border-navy bg-navy text-white dark:bg-accent dark:text-navy" : "border-border")}>{l}</button>
     ))}</div>
   );
-  if (group === "line") return <DataTable columns={columns} data={rows} toolbar={tabs} onRowClick={(r) => router.push(`/supply/fillup/${r.fillup_id}`)} emptyTitle="Tidak ada outstanding" rowClassName={(r) => (r.is_overdue ? "bg-red-50/50 dark:bg-red-950/20" : undefined)} />;
+  if (group === "line") return <DataTable columns={columns} data={rows} toolbar={tabs} onRowClick={(r) => router.push(`/supply/fillup/${r.fillup_id}`)} emptyTitle="Tidak ada outstanding" rowClassName={(r) => (r.is_overdue ? "bg-danger/5" : undefined)} />;
   return (
     <div>
       <div className="flex justify-end border-b border-border p-3">{tabs}</div>
-      <table className="w-full text-sm"><thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr><th className="px-3 py-2 text-left">{group === "vendor" ? "Vendor" : "Material"}</th><th className="px-3 py-2 text-right">Outstanding</th><th className="px-3 py-2 text-right">Lines</th><th className="px-3 py-2 text-right">Overdue</th></tr></thead>
+      <table className="w-full text-sm"><thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr><th className="px-3 py-2 text-left">{group === "vendor" ? "Vendor" : "Material"}</th><th className="px-3 py-2 text-right">Outstanding</th><th className="px-3 py-2 text-right">Lines</th><th className="px-3 py-2 text-right">Overdue</th></tr></thead>
         <tbody>{summary.map((s) => <tr key={s.key} className="border-b border-border"><td className="px-3 py-2">{s.label}</td><td className="px-3 py-2 text-right font-semibold num">{fmtQty(s.qty, s.uom)}</td><td className="px-3 py-2 text-right">{s.lines}</td><td className={cn("px-3 py-2 text-right", s.overdue && "font-semibold text-danger")}>{s.overdue}</td></tr>)}</tbody></table>
     </div>
   );

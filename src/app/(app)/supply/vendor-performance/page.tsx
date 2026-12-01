@@ -53,7 +53,7 @@ export default async function VendorPerfPage({ searchParams }: PageProps<"/suppl
       <Card>
         <CardHeader title="Scorecard detail" />
         <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-          <thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Vendor", "UOM", "Total FU", "Requested", "Received", "Outstanding", "Rejected", "Fulfill %", "On-time %", "Lead time (d)", "Overdue", "Partial"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-semibold ${i > 1 ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
+          <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Vendor", "UOM", "Total FU", "Requested", "Received", "Outstanding", "Rejected", "Fulfill %", "On-time %", "Lead time (d)", "Overdue", "Partial"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-semibold ${i > 1 ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
           <tbody>{rows.filter((r) => r.uom).map((r) => (
             <tr key={r.vendor_id + r.uom} className="border-b border-border"><td className="px-3 py-2 font-medium">{r.vendor_code}</td><td className="px-3 py-2">{r.uom}</td>
               {[r.total_fillup, fmtQty(r.requested_qty), fmtQty(r.received_qty), fmtQty(r.outstanding_qty), fmtQty(r.rejected_qty), r.fulfillment_rate ?? "—", r.ontime_rate ?? "N/A", r.avg_lead_time_days ?? "—", r.overdue_lines, r.partial_deliveries].map((v, i) => <td key={i} className="px-3 py-2 text-right num">{String(v)}</td>)}</tr>

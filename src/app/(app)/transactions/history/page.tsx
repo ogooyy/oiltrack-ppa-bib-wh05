@@ -48,7 +48,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/transact
           { name: "location", label: "Lokasi", options: (locs ?? []).map((l) => ({ value: l.id, label: l.code })) },
         ]} />
       </Suspense>
-      {ref && <p className="mb-3 text-sm">Filter referensi: <b className="font-mono">{ref}</b> · <Link className="text-navy-2 underline dark:text-accent" href="/transactions/history">hapus</Link></p>}
+      {ref && <p className="mb-3 text-sm">Filter referensi: <b className="font-mono">{ref}</b> · <Link className="text-accent-ink underline" href="/transactions/history">hapus</Link></p>}
       <Card>
         {(data ?? []).length === 0 ? <EmptyState title="Tidak ada transaksi" description="Ubah periode atau filter." /> : <HistoryRows rows={(data ?? []) as unknown as MvRow[]} canReverse={s.can("SUPERVISOR")} />}
         <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted">

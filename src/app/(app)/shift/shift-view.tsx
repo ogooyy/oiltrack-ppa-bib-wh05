@@ -84,7 +84,7 @@ export function ShiftView({ date, shiftNo, current, defs, summary, record, histo
         <CardHeader title={`Stok per material · ${def?.name ?? `Shift ${shiftNo}`} · ${fmtDate(date)}`} description={record?.status === "CLOSED" ? "Shift sudah ditutup: angka berasal dari ledger s/d akhir shift (sama dengan snapshot)." : "Belum ditutup: angka live dari ledger."} />
         {summary.length === 0 ? <EmptyState title="Belum ada stok tercatat" description="Posting opening stock atau receiving terlebih dahulu." /> : (
           <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-            <thead className="bg-surface-2 text-[11px] uppercase tracking-wide text-muted"><tr>{["Material", "UOM", "Opening", "Receiving", "Issuing", "Trf In", "Trf Out", "Adj In", "Adj Out", "Closing"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-semibold ${i > 1 ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
+            <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Material", "UOM", "Opening", "Receiving", "Issuing", "Trf In", "Trf Out", "Adj In", "Adj Out", "Closing"].map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-semibold ${i > 1 ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
             <tbody>{summary.map((s) => (
               <tr key={s.material_id} className="border-b border-border">
                 <td className="px-3 py-2"><span className="font-mono text-xs font-semibold">{s.material_code}</span> <span className="text-xs text-muted">{s.description}</span></td><td className="px-3 py-2">{s.uom}</td>
@@ -98,7 +98,7 @@ export function ShiftView({ date, shiftNo, current, defs, summary, record, histo
 
       <Card>
         <CardHeader title="Riwayat shift" description="Closing Shift 1 = Opening Shift 2; closing Shift 2 = opening Shift 1 hari berikutnya. Daily snapshot dibuat saat shift terakhir ditutup." />
-        <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm"><thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Op. Date", "Shift", "Status", "PIC", "Closed", "Ver", "Catatan"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+        <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm"><thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Op. Date", "Shift", "Status", "PIC", "Closed", "Ver", "Catatan"].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
           <tbody>{history.map((h) => (
             <tr key={h.id} onClick={() => go(h.operational_date, h.shift_no)} className="cursor-pointer border-b border-border hover:bg-surface-2/70">
               <td className="px-3 py-2">{fmtDate(h.operational_date)}</td><td className="px-3 py-2">{h.shift_no}</td><td className="px-3 py-2"><StatusBadge status={h.status} /></td>

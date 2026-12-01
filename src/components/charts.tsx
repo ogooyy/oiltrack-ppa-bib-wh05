@@ -7,12 +7,12 @@ import {
 import { fmtQty } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/primitives";
 
-export const C = { navy: "#102C46", blue: "#1E4D72", orange: "#F59E0B", green: "#16A34A", red: "#DC2626", amber: "#D97706", slate: "#94A3B8", teal: "#0E7490" };
+export const C = { navy: "#8A8478", blue: "#6F6A60", orange: "#E8590C", green: "#2F7A4B", red: "#C2341F", amber: "#B7791F", slate: "#B5B0A5", teal: "#3E7C82" };
 const PALETTE = [C.blue, C.orange, C.green, C.teal, C.amber, C.navy, C.red, C.slate];
 
-const axis = { fontSize: 11, fill: "var(--muted)" };
-const grid = <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />;
-const tip = { contentStyle: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }, labelStyle: { color: "var(--foreground)", fontWeight: 600 } };
+const axis = { fontSize: 10.5, fill: "var(--muted)", fontFamily: "var(--font-mono)" };
+const grid = <CartesianGrid stroke="var(--border)" vertical={false} />;
+const tip = { contentStyle: { background: "var(--surface)", border: "1px solid var(--rule)", borderRadius: 3, fontSize: 12, boxShadow: "none" }, labelStyle: { color: "var(--foreground)", fontWeight: 600 } };
 
 function useUomSelector<T extends { uom: string }>(rows: T[]) {
   const uoms = React.useMemo(() => [...new Set(rows.map((r) => r.uom))].sort((a, b) => (a === "L" ? -1 : b === "L" ? 1 : a.localeCompare(b))), [rows]);
@@ -20,20 +20,20 @@ function useUomSelector<T extends { uom: string }>(rows: T[]) {
   React.useEffect(() => { if (!uoms.includes(uom) && uoms[0]) setUom(uoms[0]); }, [uoms, uom]);
   const picker = uoms.length > 1 ? (
     <div className="flex gap-1">{uoms.map((u) => (
-      <button key={u} onClick={() => setUom(u)} className={`rounded px-2 py-0.5 text-[11px] font-semibold ${u === uom ? "bg-navy text-white dark:bg-accent dark:text-navy" : "bg-surface-2 text-muted"}`}>{u}</button>
+      <button key={u} onClick={() => setUom(u)} aria-pressed={u === uom} className={`mono cursor-pointer rounded-sm border px-2 py-0.5 text-[10.5px] font-medium uppercase ${u === uom ? "border-navy bg-navy text-white dark:border-accent dark:bg-accent dark:text-navy" : "border-rule text-muted hover:text-foreground"}`}>{u}</button>
     ))}</div>
-  ) : uoms[0] ? <span className="text-[11px] font-semibold text-muted">{uoms[0]}</span> : null;
+  ) : uoms[0] ? <span className="eyebrow whitespace-nowrap rounded-sm border border-rule px-2 py-0.5 text-muted">Satuan {uoms[0]}</span> : null;
   return { uom, picker };
 }
 
 export function ChartFrame({ title, subtitle, right, children, height = 260 }: { title: string; subtitle?: string; right?: React.ReactNode; children: React.ReactNode; height?: number }) {
   return (
     <div className="rounded-lg border border-border bg-surface">
-      <div className="flex items-start justify-between gap-2 px-4 pt-3">
-        <div><h3 className="text-sm font-semibold">{title}</h3>{subtitle && <p className="text-xs text-muted">{subtitle}</p>}</div>
+      <div className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
+        <div><h3 className="flex items-center gap-2 text-[14px] font-semibold"><span aria-hidden className="size-1.5 shrink-0 bg-accent" />{title}</h3>{subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}</div>
         {right}
       </div>
-      <div className="px-2 pb-3 pt-2" style={{ height }}>{children}</div>
+      <div className="px-2 pb-3 pt-3" style={{ height }}>{children}</div>
     </div>
   );
 }
@@ -45,10 +45,10 @@ export function DailyMovementChart({ rows }: { rows: { operational_date: string;
   const data = rows.filter((r) => r.uom === uom).map((r) => ({ d: r.operational_date.slice(5), Receiving: Number(r.receiving), Issuing: Number(r.issuing) }));
   const empty = data.every((d) => !d.Receiving && !d.Issuing);
   return (
-    <ChartFrame title="Daily Stock Movement" subtitle="Receiving vs Issuing per operational date" right={picker}>
+    <ChartFrame title="Pergerakan Stok Harian" subtitle="Masuk (IN) dan keluar (OUT) per tanggal operasional" right={picker}>
       {empty ? noData : (
-        <ResponsiveContainer><BarChart data={data}>{grid}<XAxis dataKey="d" tick={axis} /><YAxis tick={axis} width={56} /><Tooltip {...tip} formatter={(v) => fmtQty(Number(v), uom)} /><Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="Receiving" fill={C.blue} radius={[3, 3, 0, 0]} /><Bar dataKey="Issuing" fill={C.orange} radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer>
+        <ResponsiveContainer><BarChart data={data}>{grid}<XAxis dataKey="d" tick={axis} /><YAxis tick={axis} width={56} /><Tooltip {...tip} formatter={(v) => fmtQty(Number(v), uom)} /><Legend iconType="square" iconSize={9} wrapperStyle={{ fontSize: 11, fontFamily: "var(--font-mono)" }} />
+          <Bar dataKey="Receiving" name="IN" fill={C.blue} radius={[1, 1, 0, 0]} /><Bar dataKey="Issuing" name="OUT" fill={C.orange} radius={[1, 1, 0, 0]} /></BarChart></ResponsiveContainer>
       )}
     </ChartFrame>
   );
@@ -75,7 +75,7 @@ export function HorizontalBarChart({ title, subtitle, rows, limit = 10 }: { titl
       {data.length === 0 ? noData : (
         <ResponsiveContainer><BarChart data={data} layout="vertical" margin={{ left: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
           <XAxis type="number" tick={axis} /><YAxis type="category" dataKey="name" tick={axis} width={140} /><Tooltip {...tip} formatter={(v) => fmtQty(Number(v), uom)} />
-          <Bar dataKey="qty" name="Qty" fill={C.blue} radius={[0, 3, 3, 0]} /></BarChart></ResponsiveContainer>
+          <Bar dataKey="qty" name="Qty" fill={C.blue} radius={[0, 1, 1, 0]} /></BarChart></ResponsiveContainer>
       )}
     </ChartFrame>
   );
@@ -87,7 +87,7 @@ export function MonthlyChart({ rows }: { rows: { month: string; uom: string; rec
   return (
     <ChartFrame title="Monthly Receiving vs Issuing" right={picker}>
       {data.length === 0 ? noData : (
-        <ResponsiveContainer><LineChart data={data}>{grid}<XAxis dataKey="m" tick={axis} /><YAxis tick={axis} width={56} /><Tooltip {...tip} formatter={(v) => fmtQty(Number(v), uom)} /><Legend wrapperStyle={{ fontSize: 12 }} />
+        <ResponsiveContainer><LineChart data={data}>{grid}<XAxis dataKey="m" tick={axis} /><YAxis tick={axis} width={56} /><Tooltip {...tip} formatter={(v) => fmtQty(Number(v), uom)} /><Legend iconType="square" iconSize={9} wrapperStyle={{ fontSize: 11, fontFamily: "var(--font-mono)" }} />
           <Line dataKey="Receiving" stroke={C.blue} strokeWidth={2} dot={false} /><Line dataKey="Issuing" stroke={C.orange} strokeWidth={2} dot={false} /></LineChart></ResponsiveContainer>
       )}
     </ChartFrame>
@@ -101,7 +101,7 @@ export function DonutChart({ title, subtitle, data }: { title: string; subtitle?
       {total === 0 ? noData : (
         <ResponsiveContainer><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="80%" paddingAngle={2}>
           {data.map((d, i) => <Cell key={d.name} fill={d.color ?? PALETTE[i % PALETTE.length]} />)}</Pie>
-          <Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} /></PieChart></ResponsiveContainer>
+          <Tooltip {...tip} /><Legend iconType="square" iconSize={9} wrapperStyle={{ fontSize: 11, fontFamily: "var(--font-mono)" }} /></PieChart></ResponsiveContainer>
       )}
     </ChartFrame>
   );
@@ -112,8 +112,8 @@ export function VendorAchievementChart({ rows }: { rows: { vendor_code: string; 
   return (
     <ChartFrame title="Vendor Supply Achievement" subtitle="% fulfillment & on-time per vendor (UOM terpisah)">
       {data.length === 0 ? noData : (
-        <ResponsiveContainer><BarChart data={data}>{grid}<XAxis dataKey="name" tick={axis} /><YAxis tick={axis} domain={[0, 100]} unit="%" width={44} /><Tooltip {...tip} formatter={(v) => `${v}%`} /><Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="Fulfillment" fill={C.green} radius={[3, 3, 0, 0]} /><Bar dataKey="On-time" fill={C.blue} radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer>
+        <ResponsiveContainer><BarChart data={data}>{grid}<XAxis dataKey="name" tick={axis} /><YAxis tick={axis} domain={[0, 100]} unit="%" width={44} /><Tooltip {...tip} formatter={(v) => `${v}%`} /><Legend iconType="square" iconSize={9} wrapperStyle={{ fontSize: 11, fontFamily: "var(--font-mono)" }} />
+          <Bar dataKey="Fulfillment" fill={C.green} radius={[1, 1, 0, 0]} /><Bar dataKey="On-time" fill={C.blue} radius={[1, 1, 0, 0]} /></BarChart></ResponsiveContainer>
       )}
     </ChartFrame>
   );

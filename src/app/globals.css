@@ -2,37 +2,54 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * OILTRACK visual language: "field logbook".
+ * Warm paper neutrals, graphite ink, one safety-orange signal colour.
+ * Flat surfaces, hairline rules, square-ish corners, mono numerals.
+ * Token names (navy, accent, ...) are kept for compatibility; their values define the look.
+ */
 :root {
-  --navy: #102c46;
-  --navy-2: #1e4d72;
-  --accent: #f59e0b;
-  --success: #16a34a;
-  --danger: #dc2626;
-  --warning: #d97706;
+  --navy: #1d1c1a;          /* ink: primary actions, strong surfaces */
+  --navy-2: #3b3934;        /* ink hover / secondary emphasis */
+  --accent: #e8590c;        /* safety orange: the single signal colour */
+  --accent-ink: #b8430a;    /* orange that passes 4.5:1 as text on paper */
+  --success: #2f7a4b;
+  --danger: #c2341f;
+  --warning: #b7791f;
 
-  --background: #f5f7fa;
+  --background: #f3f1ec;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --border: #e2e8f0;
-  --foreground: #172b4d;
-  --muted: #64748b;
-  --ring: #1e4d72;
-  --sidebar: #102c46;
-  --sidebar-fg: #c9d6e3;
-  --sidebar-active: #1e4d72;
+  --surface-2: #f7f6f2;
+  --border: #e2dfd7;
+  --rule: #cfcbc0;          /* stronger rule for table heads and section lines */
+  --foreground: #1d1c1a;
+  --muted: #6b675e;
+  --ring: #e8590c;
+  --sidebar: #191917;
+  --sidebar-fg: #a9a59b;
+  --sidebar-active: #262522;
 }
 
 .dark {
-  --background: #0b1724;
-  --surface: #102133;
-  --surface-2: #0e1c2c;
-  --border: #22364c;
-  --foreground: #e6edf5;
-  --muted: #8ea2b8;
-  --ring: #f59e0b;
-  --sidebar: #08131f;
-  --sidebar-fg: #9fb3c8;
-  --sidebar-active: #16324d;
+  --navy: #2a2926;          /* stays dark: dark-mode primary buttons switch to orange with ink text */
+  --navy-2: #45433e;
+  --accent: #f0702a;
+  --accent-ink: #f59a5f;
+  --success: #57b07a;
+  --danger: #ef6a52;
+  --warning: #e0a443;
+
+  --background: #121211;
+  --surface: #1a1a18;
+  --surface-2: #201f1d;
+  --border: #2d2c29;
+  --rule: #3c3a36;
+  --foreground: #ece9e2;
+  --muted: #9b978d;
+  --ring: #f0702a;
+  --sidebar: #0c0c0b;
+  --sidebar-fg: #96928a;
+  --sidebar-active: #1d1c1a;
 }
 
 @theme inline {
@@ -40,29 +57,55 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-rule: var(--rule);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-ring: var(--ring);
   --color-navy: var(--navy);
   --color-navy-2: var(--navy-2);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-sidebar: var(--sidebar);
   --color-sidebar-fg: var(--sidebar-fg);
   --color-sidebar-active: var(--sidebar-active);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* flatter, squarer geometry than the Tailwind defaults */
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
 }
 
 html, body { background: var(--background); color: var(--foreground); }
-body { font-family: var(--font-sans); font-feature-settings: "tnum" 1, "cv11" 1; }
+body { font-family: var(--font-sans); font-feature-settings: "tnum" 1; letter-spacing: -0.003em; }
 
-.num { font-variant-numeric: tabular-nums; }
+/* numbers, codes and IDs read like a logbook */
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.mono { font-family: var(--font-mono); }
+
+/* condensed display cut of Plex for headings and micro-labels */
+.cond { font-stretch: 85%; }
+h1, h2, h3 { font-stretch: 92%; letter-spacing: -0.012em; }
+
+/* micro-label: small uppercase mono, used for table heads, field labels, eyebrows */
+.eyebrow { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+
+:focus-visible { outline-color: var(--ring); }
 
 /* thin scrollbars for dense tables */
-.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
 
 @media print {
   .no-print { display: none !important; }

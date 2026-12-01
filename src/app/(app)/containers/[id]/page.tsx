@@ -44,19 +44,19 @@ export default async function ContainerPage({ params }: PageProps<"/containers/[
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt={`QR ${c.serial_no}`} className="size-44" />
           <div className="mt-2 font-mono text-sm font-semibold">{c.serial_no}</div>
-          <a href={qr} download={`QR_${c.serial_no}.png`} className="mt-1 text-xs text-navy-2 underline dark:text-accent">Download QR</a>
+          <a href={qr} download={`QR_${c.serial_no}.png`} className="mt-1 text-xs text-accent-ink underline">Download QR</a>
         </Card>
       </div>
       {s.can("OPERATOR", "SUPERVISOR") && <ContainerActions id={c.id} status={c.status} />}
       <Card>
         <CardHeader title="Movement history" />
         <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-          <thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Waktu", "Pergerakan", "Dari", "Ke", "Status", "Isi", "Kondisi", "Custody", "Referensi"].map((x) => <th key={x} className="whitespace-nowrap px-3 py-2 text-left font-semibold">{x}</th>)}</tr></thead>
+          <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Waktu", "Pergerakan", "Dari", "Ke", "Status", "Isi", "Kondisi", "Custody", "Referensi"].map((x) => <th key={x} className="whitespace-nowrap px-3 py-2 text-left font-semibold">{x}</th>)}</tr></thead>
           <tbody>{(moves ?? []).map((m) => (
             <tr key={m.id} className="border-b border-border"><td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{fmtDateTime(m.moved_at)}</td><td className="px-3 py-2 text-xs">{m.movement_kind.replaceAll("_", " ")}</td>
               <td className="px-3 py-2 text-xs">{(m.from as { name: string } | null)?.name}</td><td className="px-3 py-2 text-xs">{(m.to as { name: string } | null)?.name}</td>
               <td className="px-3 py-2"><StatusBadge status={m.to_status} /></td><td className="px-3 py-2 text-xs">{m.content_status}</td><td className="px-3 py-2 text-xs">{m.physical_condition}</td>
-              <td className="px-3 py-2 text-xs">{m.custody}</td><td className="px-3 py-2 font-mono text-xs">{m.ref_type === "DN" ? <Link className="text-navy-2 underline dark:text-accent" href={`/containers/dn/${m.ref_id}`}>{m.ref_no}</Link> : m.ref_no ?? m.notes}</td></tr>
+              <td className="px-3 py-2 text-xs">{m.custody}</td><td className="px-3 py-2 font-mono text-xs">{m.ref_type === "DN" ? <Link className="text-accent-ink underline" href={`/containers/dn/${m.ref_id}`}>{m.ref_no}</Link> : m.ref_no ?? m.notes}</td></tr>
           ))}</tbody></table>
           {(moves ?? []).length === 0 && <p className="p-4 text-sm text-muted">Belum ada pergerakan.</p>}
         </div>

@@ -23,11 +23,11 @@ export default async function EmailHistoryPage() {
       <Card>
         {(data ?? []).length === 0 ? <EmptyState title="Belum ada email" /> : (
           <div className="overflow-x-auto scroll-thin"><table className="w-full text-sm">
-            <thead className="bg-surface-2 text-[11px] uppercase text-muted"><tr>{["Waktu", "Fill Up", "Recipient", "Subject", "Sent by", "Status", "Message ID / Error", "Retry", "Lampiran"].map((h) => <th key={h} className="whitespace-nowrap px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+            <thead className="eyebrow border-b border-rule text-muted [&_th]:font-medium"><tr>{["Waktu", "Fill Up", "Recipient", "Subject", "Sent by", "Status", "Message ID / Error", "Retry", "Lampiran"].map((h) => <th key={h} className="whitespace-nowrap px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
             <tbody>{(data ?? []).map((e) => (
               <tr key={e.id} className="border-b border-border align-top">
                 <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{fmtDateTime(e.sent_at ?? e.created_at)}</td>
-                <td className="px-3 py-2"><Link className="font-mono text-xs text-navy-2 underline dark:text-accent" href={`/supply/fillup/${e.fillup_id}`}>{(e.fillup_headers as unknown as { fillup_no: string })?.fillup_no}</Link></td>
+                <td className="px-3 py-2"><Link className="font-mono text-xs text-accent-ink underline" href={`/supply/fillup/${e.fillup_id}`}>{(e.fillup_headers as unknown as { fillup_no: string })?.fillup_no}</Link></td>
                 <td className="px-3 py-2 text-xs">{e.to_emails.join(", ")}{e.cc_emails.length ? <div className="text-muted">cc {e.cc_emails.join(", ")}</div> : null}</td>
                 <td className="max-w-72 truncate px-3 py-2 text-xs">{e.subject}</td>
                 <td className="px-3 py-2 text-xs">{e.sent_by ? names[e.sent_by] : ""}</td>

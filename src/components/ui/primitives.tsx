@@ -8,19 +8,19 @@ import { cn } from "@/lib/utils";
 
 /* ---------------- Button ---------------- */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[background-color,color,border-color,transform] duration-150 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-navy text-white hover:bg-navy-2 dark:bg-accent dark:text-navy dark:hover:bg-amber-400",
-        accent: "bg-accent text-navy hover:bg-amber-400",
-        outline: "border border-border bg-surface hover:bg-surface-2",
-        ghost: "hover:bg-surface-2",
-        danger: "bg-danger text-white hover:bg-red-700",
-        success: "bg-success text-white hover:bg-green-700",
-        link: "text-navy-2 underline-offset-4 hover:underline dark:text-accent",
+        primary: "bg-navy text-white hover:bg-navy-2 dark:bg-accent dark:text-navy dark:hover:brightness-110",
+        accent: "bg-accent text-navy hover:brightness-105",
+        outline: "border border-rule bg-surface hover:border-foreground/40 hover:bg-surface-2",
+        ghost: "text-foreground/80 hover:bg-surface-2 hover:text-foreground",
+        danger: "bg-danger text-white hover:brightness-110",
+        success: "bg-success text-white hover:brightness-110",
+        link: "text-accent-ink underline decoration-accent/40 underline-offset-4 hover:decoration-accent",
       },
-      size: { sm: "h-8 px-3 text-xs", md: "h-10 px-4", lg: "h-12 px-6 text-base", icon: "h-9 w-9" },
+      size: { sm: "h-8 px-3 text-xs", md: "h-9 px-4", lg: "h-11 px-6 text-base", icon: "h-9 w-9" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },
@@ -44,10 +44,10 @@ Button.displayName = "Button";
 
 /* ---------------- Inputs ---------------- */
 const inputBase =
-  "flex w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "flex w-full rounded-md border border-rule bg-surface px-3 text-sm text-foreground transition-colors placeholder:text-muted/80 hover:border-foreground/35 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...props }, ref) => <input ref={ref} className={cn(inputBase, "h-10", className)} {...props} />,
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(inputBase, "h-9", className)} {...props} />,
 );
 Input.displayName = "Input";
 
@@ -58,13 +58,13 @@ Textarea.displayName = "Textarea";
 
 export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...props }, ref) => (
-    <select ref={ref} className={cn(inputBase, "h-10 pr-8", className)} {...props}>{children}</select>
+    <select ref={ref} className={cn(inputBase, "h-9 cursor-pointer pr-8", className)} {...props}>{children}</select>
   ),
 );
 NativeSelect.displayName = "NativeSelect";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-xs font-medium text-muted uppercase tracking-wide", className)} {...props} />;
+  return <label className={cn("eyebrow text-muted", className)} {...props} />;
 }
 
 export function Field({ label, error, hint, required, children, className }: {
@@ -81,7 +81,7 @@ export function Field({ label, error, hint, required, children, className }: {
 
 /* ---------------- Card ---------------- */
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg border border-border bg-surface shadow-[0_1px_2px_rgba(16,44,70,0.04)]", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-border bg-surface", className)} {...props} />;
 }
 export function CardHeader({ title, description, actions, className }: {
   title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; className?: string;
@@ -89,7 +89,7 @@ export function CardHeader({ title, description, actions, className }: {
   return (
     <div className={cn("flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3", className)}>
       <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="flex items-center gap-2 text-[14px] font-semibold"><span aria-hidden className="size-1.5 shrink-0 bg-accent" />{title}</h3>
         {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -99,15 +99,15 @@ export function CardHeader({ title, description, actions, className }: {
 
 /* ---------------- Badge ---------------- */
 const badgeTone: Record<string, string> = {
-  neutral: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
-  info: "bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  success: "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200",
-  warning: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-  danger: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200",
-  navy: "bg-navy text-white",
+  neutral: "border-rule bg-surface-2 text-muted",
+  info: "border-foreground/20 bg-surface text-foreground",
+  success: "border-success/35 bg-success/10 text-success",
+  warning: "border-warning/40 bg-warning/10 text-warning",
+  danger: "border-danger/35 bg-danger/10 text-danger",
+  navy: "border-navy bg-navy text-white",
 };
 export function Badge({ tone = "neutral", className, children }: { tone?: keyof typeof badgeTone; className?: string; children: React.ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide", badgeTone[tone], className)}>{children}</span>;
+  return <span className={cn("mono inline-flex items-center gap-1 whitespace-nowrap rounded-sm border px-1.5 py-px text-[10.5px] font-medium uppercase tracking-[0.06em]", badgeTone[tone], className)}>{children}</span>;
 }
 
 const STATUS_TONE: Record<string, keyof typeof badgeTone> = {
@@ -127,13 +127,13 @@ export function StatusBadge({ status }: { status: string | null | undefined }) {
 
 /* ---------------- Skeleton / states ---------------- */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-slate-200/70 dark:bg-slate-700/40", className)} />;
+  return <div className={cn("animate-pulse rounded-md bg-border/70", className)} />;
 }
 
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-      <div className="rounded-full bg-surface-2 p-3 text-muted">{icon ?? <Inbox className="size-6" />}</div>
+      <div className="border border-dashed border-rule p-3 text-muted">{icon ?? <Inbox className="size-5" />}</div>
       <p className="text-sm font-semibold">{title}</p>
       {description && <p className="max-w-sm text-xs text-muted">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -143,19 +143,20 @@ export function EmptyState({ title, description, action, icon }: { title: string
 
 export function ErrorState({ message, action }: { message: string; action?: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-      <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+    <div className="flex items-start gap-3 rounded-md border border-danger/35 border-l-[3px] border-l-danger bg-danger/5 p-4 text-sm text-foreground">
+      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" />
       <div className="flex-1">{message}{action && <div className="mt-2">{action}</div>}</div>
     </div>
   );
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
+export function PageHeader({ title, description, actions, eyebrow = "WH05 · PPA BIB" }: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-4">
+      <div className="min-w-0">
+        <div className="eyebrow flex items-center gap-2 text-muted"><span aria-hidden className="h-px w-5 bg-accent" />{eyebrow}</div>
+        <h1 className="mt-1.5 text-[26px] font-semibold leading-[1.1] text-balance">{title}</h1>
+        {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 no-print">{actions}</div>}
     </div>
