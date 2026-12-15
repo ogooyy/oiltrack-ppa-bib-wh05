@@ -43,16 +43,17 @@ export async function importRowsAction(kind: "material" | "sloc" | "vendor" | "p
 }
 
 /**
- * Import Data IN dari Excel (sudah di-parse & divalidasi di browser). Tiap transaksi diposting lewat RPC `submit_trx`
- * yang sama dengan form Data IN, jadi semua validasi wajib-isi & aturan stok database tetap berlaku.
+ * Import Data IN / OUT dari Excel (sudah di-parse & divalidasi di browser). Tiap transaksi diposting lewat RPC `submit_trx`
+ * yang sama dengan form, jadi semua validasi wajib-isi & aturan stok database tetap berlaku (termasuk stok OUT tidak boleh minus).
  * Kunci idempotensi bersifat deterministik: transaksi identik yang diupload ulang dilewati (duplicate), bukan digandakan.
+ * Urutan posting = urutan file.
  */
-export async function importTrxInAction(groups: { label: string; payload: J }[]) {
+export async function importTrxAction(type: "IN" | "OUT", groups: { label: string; payload: J }[]) {
   const posted: { label: string; trxNo: string }[] = [];
   const duplicates: string[] = [];
   const failed: { label: string; error: string }[] = [];
   for (const g of groups.slice(0, 200)) {
-    if (g.payload.type !== "IN" || !g.payload.idempotencyKey) { failed.push({ label: g.label, error: "Payload tidak valid." }); continue; }
+    if (g.payload.type !== type || !g.payload.idempotencyKey) { failed.push({ label: g.label, error: "Payload tidak valid." }); continue; }
     const r = await callRpc<{ id: string; trx_no: string; saved: number; duplicate: boolean }>("submit_trx", { p: g.payload });
     if (!r.ok) failed.push({ label: g.label, error: r.error });
     else if (r.data.duplicate) duplicates.push(`${g.label} (${r.data.trx_no})`);

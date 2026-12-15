@@ -39,13 +39,15 @@ export const DATA_IN_COLUMNS: ImportColumn[] = [
   { name: "no_lambung", required: false, scope: "line", note: "Opsional. Beberapa No Lambung dipisah koma: qty dibagi rata.", example: "", aliases: ["NO LAMBUNG", "LAMBUNG"] },
 ];
 
-export interface ImportMaterial { id: string; pat: string; vendor: string; satuan: string }
+export interface ImportMaterial { id: string; pat: string; vendor: string; satuan: string; /** stok WH05 saat halaman dibuka (untuk perkiraan Data OUT) */ cur?: number }
 
 export interface ParsedGroup {
   /** Nomor baris Excel yang membentuk transaksi ini (baris 1 = header). */
   rows: number[];
   label: string;
   issues: string[];
+  /** Peringatan yang tidak memblokir posting (mis. perkiraan stok kurang); database tetap yang memutuskan. */
+  warnings: string[];
   payload: Record<string, unknown>;
   /** Total qty per transaksi (untuk preview). */
   totalQty: number;
@@ -53,7 +55,7 @@ export interface ParsedGroup {
 
 const norm = (k: string) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-function pick(row: Record<string, unknown>, col: ImportColumn): string {
+export function pick(row: Record<string, unknown>, col: ImportColumn): string {
   const m = new Map(Object.entries(row).map(([k, v]) => [norm(k), v]));
   for (const a of [col.name, ...col.aliases]) {
     const v = m.get(norm(a));
@@ -62,7 +64,7 @@ function pick(row: Record<string, unknown>, col: ImportColumn): string {
   return "";
 }
 
-function cellText(v: unknown): string {
+export function cellText(v: unknown): string {
   if (v instanceof Date) return v.toISOString();
   if (typeof v === "object" && v !== null) {
     if ("result" in v) return cellText((v as { result: unknown }).result);
@@ -103,7 +105,7 @@ export function normQty(s: string): number {
   return Number(t);
 }
 
-function normShift(s: string): string | null {
+export function normShift(s: string): string | null {
   const k = s.toUpperCase().replace(/\s+/g, " ").trim();
   return SHIFTS.find((x) => x.toUpperCase() === k) ?? null;
 }
@@ -175,7 +177,7 @@ export async function parseDataInRows(rows: { row: number; data: Record<string, 
       doNumber: h.no_surat_jalan_do, security: h.security, groupLeader: h.group_leader, sumber: h.sumber.toUpperCase(), remarks: h.remarks, lines: d.lines,
     };
     if (!d.issues.length) payload.idempotencyKey = await deterministicKey(JSON.stringify(payload));
-    out.push({ rows: d.rows, label: `${h.no_surat_jalan_do || "(tanpa DO)"} · ${h.vendor || "?"} · ${date ?? h.tanggal.slice(0, 10)}`, issues: d.issues, payload, totalQty: d.total });
+    out.push({ rows: d.rows, label: `${h.no_surat_jalan_do || "(tanpa DO)"} · ${h.vendor || "?"} · ${date ?? h.tanggal.slice(0, 10)}`, issues: d.issues, warnings: [], payload, totalQty: d.total });
   }
   return out;
 }
