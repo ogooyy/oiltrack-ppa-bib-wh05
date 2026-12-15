@@ -146,7 +146,8 @@ export async function parseDataInRows(rows: { row: number; data: Record<string, 
     } else {
       // Kolom header harus sama di semua baris satu transaksi (selain tanggal/vendor/PO/DO yang sudah jadi kunci).
       for (const c of HEADER_COLS) {
-        if (["tanggal", "vendor", "no_po_fillup", "no_surat_jalan_do"].includes(c.name)) continue;
+        // remarks = catatan bebas, boleh beda per baris (yang terisi pertama dipakai).
+        if (["tanggal", "vendor", "no_po_fillup", "no_surat_jalan_do", "remarks"].includes(c.name)) continue;
         if (v[c.name] && d.head[c.name] && v[c.name].toUpperCase() !== d.head[c.name].toUpperCase() && !(c.name === "jam_penerimaan" && normTime(v[c.name]) === normTime(d.head[c.name]))) {
           d.issues.push(`${at}: ${c.name} "${v[c.name]}" beda dengan baris pertama transaksi ini ("${d.head[c.name]}").`);
         }

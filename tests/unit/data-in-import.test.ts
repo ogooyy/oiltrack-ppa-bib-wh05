@@ -65,6 +65,13 @@ describe("data-in import parser", () => {
     expect(g[0].issues.join(" ")).toContain("driver");
   });
 
+  it("allows different remarks per row within one transaction (first non-empty wins)", async () => {
+    const g = await parseDataInRows([r(2, { pat_number: "1400000088", qty: 1, remarks: "catatan A" }), r(3, { pat_number: "1400000274", qty: 1, remarks: "catatan B" })], mats, vendors);
+    expect(g).toHaveLength(1);
+    expect(g[0].issues).toEqual([]);
+    expect(g[0].payload.remarks).toBe("catatan A");
+  });
+
   it("skips fully blank rows and accepts header aliases", async () => {
     const g = await parseDataInRows([
       { row: 2, data: {} },
