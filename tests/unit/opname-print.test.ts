@@ -17,6 +17,12 @@ describe("stock opname", () => {
     const back = parseScope(new URLSearchParams(scopeQuery({ ...s, sys: true, date: "2026-12-15" })));
     expect(back).toMatchObject({ vendor: "PPN", nonzero: true, sys: true, date: "2026-12-15" });
   });
+  it("per-material scope keeps exactly the picked materials in pick order", () => {
+    expect(filterOpname(mats, { ids: ["3", "1"] }).map((m) => m.id)).toEqual(["3", "1"]);
+    expect(filterOpname(mats, { ids: ["3", "x"], vendor: "SEFAS" }).map((m) => m.id)).toEqual(["3"]);
+    expect(scopeText({ ids: ["3", "1"] })).toBe("2 material dipilih");
+    expect(parseScope(new URLSearchParams(scopeQuery({ ids: ["3", "1"] }))).ids).toEqual(["3", "1"]);
+  });
   it("renders the count sheet and the result report", () => {
     const rows = mats.map((m) => ({ pat: m.pat, description: m.description, vendor: m.vendor, kemasan: m.kemasan, satuan: m.satuan, system: m.cur }));
     const sheet = buildOpnameSheetHtml({ rows, showSystem: true, scope: "Semua vendor", date: "2026-12-15", shift: "Shift 1" });

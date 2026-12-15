@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Printer, ClipboardCheck, CheckCheck, Eraser, Eye, FileText, Send } from "lucide-react";
+import { Printer, ClipboardCheck, CheckCheck, Eraser, Eye, FileText, Send, Search, X, Plus } from "lucide-react";
 import { Button, Card, CardHeader, Field, Input, NativeSelect, Badge, ErrorState } from "@/components/ui/primitives";
 import { Modal, ConfirmDialog } from "@/components/ui/overlays";
 import { SimpleTable } from "@/components/ogdc/kpi";
@@ -18,10 +18,55 @@ export interface OpnameRec {
 
 type Entry = { qty: string; reason: string };
 const DRAFT_KEY = "oiltrack:opname-draft";
+const PICK_KEY = "oiltrack:opname-picked";
 const SHIFTS = ["Shift 1", "Shift 2", "Non Shift"];
 
 function loadDraft(): Record<string, Entry> {
   try { return JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}") as Record<string, Entry>; } catch { return {}; }
+}
+
+/** Search box that adds materials one by one (PAT or description). */
+function MaterialPicker({ mats, picked, onAdd }: { mats: OpnameMat[]; picked: string[]; onAdd: (id: string) => void }) {
+  const [q, setQ] = React.useState("");
+  const [open, setOpen] = React.useState(false);
+  const [hi, setHi] = React.useState(0);
+  const taken = React.useMemo(() => new Set(picked), [picked]);
+  const results = React.useMemo(() => {
+    const t = q.trim().toUpperCase();
+    if (!t) return [];
+    const words = t.split(/\s+/);
+    return mats.filter((m) => !taken.has(m.id) && words.every((w) => `${m.pat} ${m.description} ${m.vendor}`.toUpperCase().includes(w))).slice(0, 8);
+  }, [q, mats, taken]);
+  const add = (id: string) => { onAdd(id); setQ(""); setHi(0); };
+  return (
+    <div className="relative">
+      <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+      <Input value={q} className="pl-9" placeholder="Ketik PAT atau nama material, lalu Enter / klik untuk menambah"
+        role="combobox" aria-expanded={open && results.length > 0} aria-controls="opname-pick-list" aria-label="Cari material untuk opname"
+        onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(h + 1, results.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }
+          else if (e.key === "Enter" && results[hi]) { e.preventDefault(); add(results[hi].id); }
+          else if (e.key === "Escape") setOpen(false);
+        }} />
+      {open && q.trim() && (
+        <ul id="opname-pick-list" role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-auto rounded-md border border-rule bg-surface py-1 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.3)]">
+          {results.length ? results.map((m, i) => (
+            <li key={m.id} role="option" aria-selected={i === hi}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add(m.id)} onMouseEnter={() => setHi(i)}
+                className={`flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm ${i === hi ? "bg-surface-2" : ""}`}>
+                <Plus className="size-4 shrink-0 text-accent" />
+                <span className="mono w-32 shrink-0 text-xs">{m.pat}</span>
+                <span className="min-w-0 flex-1 truncate">{m.description}</span>
+                <span className="shrink-0 text-xs text-muted">{m.vendor} · {fmtQty(m.cur)} {m.satuan}</span>
+              </button>
+            </li>
+          )) : <li className="px-3 py-2 text-sm text-muted">Tidak ada material cocok{q.trim() ? " atau sudah dipilih" : ""}.</li>}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function VarianceCell({ v, satuan }: { v: number | null; satuan?: string }) {
@@ -32,6 +77,8 @@ function VarianceCell({ v, satuan }: { v: number | null; satuan?: string }) {
 
 export function OpnameView({ mats, recs, me, canSubmit, canPost }: { mats: OpnameMat[]; recs: OpnameRec[]; me: string; canSubmit: boolean; canPost: boolean }) {
   const router = useRouter();
+  const [mode, setMode] = React.useState<"material" | "filter">("material");
+  const [picked, setPicked] = React.useState<string[]>([]);
   const [scope, setScope] = React.useState<OpnameScope>({ nonzero: false });
   const [sheet, setSheet] = React.useState({ sys: true, date: todayWita(), shift: "" });
   const [entries, setEntries] = React.useState<Record<string, Entry>>({});
@@ -43,18 +90,25 @@ export function OpnameView({ mats, recs, me, canSubmit, canPost }: { mats: Opnam
   const [reject, setReject] = React.useState<OpnameRec | null>(null);
   const [idem, setIdem] = React.useState(() => crypto.randomUUID());
 
-  React.useEffect(() => { setEntries(loadDraft()); }, []);
+  React.useEffect(() => {
+    setEntries(loadDraft());
+    try { const p = JSON.parse(localStorage.getItem(PICK_KEY) ?? "[]"); if (Array.isArray(p)) setPicked(p.filter((x) => typeof x === "string")); } catch { /* storage unavailable */ }
+  }, []);
+  React.useEffect(() => { try { localStorage.setItem(PICK_KEY, JSON.stringify(picked)); } catch { /* storage unavailable */ } }, [picked]);
   React.useEffect(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(entries)); } catch { /* storage unavailable */ } }, [entries]);
 
   const vendors = React.useMemo(() => [...new Set(mats.map((m) => m.vendor).filter(Boolean))].sort(), [mats]);
   const types = React.useMemo(() => [...new Set(mats.map((m) => m.oil_type).filter(Boolean))].sort(), [mats]);
   const cats = React.useMemo(() => [...new Set(mats.map((m) => m.category))].sort(), [mats]);
-  const rows = React.useMemo(() => filterOpname(mats, scope), [mats, scope]);
+  const effScope: OpnameScope = mode === "material" ? { ids: picked } : scope;
+  const rows = React.useMemo(() => (mode === "material" && !picked.length ? [] : filterOpname(mats, effScope)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mats, mode, picked, scope]);
   const filled = React.useMemo(() => mats.filter((m) => (entries[m.id]?.qty ?? "") !== ""), [mats, entries]);
   const variances = filled.filter((m) => Number(entries[m.id].qty) !== m.cur);
 
   const setEntry = (id: string, p: Partial<Entry>) => setEntries((e) => ({ ...e, [id]: { qty: e[id]?.qty ?? "", reason: e[id]?.reason ?? "", ...p } }));
-  const printHref = `/print/opname-sheet?${scopeQuery({ ...scope, ...sheet })}`;
+  const printHref = `/print/opname-sheet?${scopeQuery({ ...effScope, ...sheet })}`;
 
   const submit = async () => {
     setErr(null);
@@ -83,7 +137,38 @@ export function OpnameView({ mats, recs, me, canSubmit, canPost }: { mats: Opnam
     <div className="space-y-5">
       {/* 1. Scope + sheet */}
       <Card>
-        <CardHeader title="1 · Pilih material & cetak lembar cek" description={`${rows.length} material · ${scopeText(scope)}`} />
+        <CardHeader title="1 · Pilih material & cetak lembar cek" description={mode === "material" ? (picked.length ? `${picked.length} material dipilih` : "Belum ada material dipilih") : `${rows.length} material · ${scopeText(scope)}`}
+          actions={<div role="tablist" aria-label="Cara memilih material" className="flex rounded-md border border-rule p-0.5">
+            {([["material", "Per material"], ["filter", "Per filter"]] as const).map(([k, label]) => (
+              <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
+                className={`mono cursor-pointer rounded-sm px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide transition-colors ${mode === k ? "bg-navy text-white dark:bg-accent dark:text-navy" : "text-muted hover:text-foreground"}`}>{label}</button>
+            ))}
+          </div>} />
+        {mode === "material" ? (
+          <div className="space-y-3 p-4">
+            <MaterialPicker mats={mats} picked={picked} onAdd={(id) => setPicked((p) => [...p, id])} />
+            {picked.length ? (
+              <div className="rounded-md border border-border">
+                <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
+                  <span className="eyebrow text-muted">{picked.length} material dipilih</span>
+                  <Button size="sm" variant="ghost" className="h-7" onClick={() => setPicked([])}><X /> Hapus semua</Button>
+                </div>
+                <ol className="divide-y divide-border">
+                  {rows.map((m, i) => (
+                    <li key={m.id} className="flex items-center gap-3 px-3 py-1.5 text-sm">
+                      <span className="mono w-6 text-right text-xs text-muted">{i + 1}</span>
+                      <span className="mono w-32 shrink-0 text-xs">{m.pat}</span>
+                      <span className="min-w-0 flex-1 truncate">{m.description}</span>
+                      <span className="hidden shrink-0 text-xs text-muted sm:inline">{m.vendor} · {fmtQty(m.cur)} {m.satuan}</span>
+                      <button type="button" onClick={() => setPicked((p) => p.filter((x) => x !== m.id))} aria-label={`Hapus ${m.pat}`}
+                        className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-danger"><X className="size-4" /></button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : <p className="text-sm text-muted">Belum ada material dipilih. Cari lalu tambahkan material yang mau dicek, satu atau beberapa.</p>}
+          </div>
+        ) : (<>
         <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Vendor"><NativeSelect value={scope.vendor ?? ""} onChange={(e) => setScope({ ...scope, vendor: e.target.value || undefined })}><option value="">Semua vendor</option>{vendors.map((v) => <option key={v}>{v}</option>)}</NativeSelect></Field>
           <Field label="Jenis"><NativeSelect value={scope.type ?? ""} onChange={(e) => setScope({ ...scope, type: e.target.value || undefined })}><option value="">Semua jenis</option>{types.map((v) => <option key={v}>{v}</option>)}</NativeSelect></Field>
@@ -92,6 +177,8 @@ export function OpnameView({ mats, recs, me, canSubmit, canPost }: { mats: Opnam
         </div>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-border px-4 py-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[var(--accent)]" checked={!!scope.nonzero} onChange={(e) => setScope({ ...scope, nonzero: e.target.checked })} /> Hanya material yang ada stok</label>
+        </div></>)}
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-border px-4 py-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[var(--accent)]" checked={sheet.sys} onChange={(e) => setSheet({ ...sheet, sys: e.target.checked })} /> Tampilkan stok sistem di lembar</label>
           <Field label="Tanggal opname" className="w-40"><Input type="date" value={sheet.date} onChange={(e) => setSheet({ ...sheet, date: e.target.value })} /></Field>
           <Field label="Shift" className="w-36"><NativeSelect value={sheet.shift} onChange={(e) => setSheet({ ...sheet, shift: e.target.value })}><option value="">—</option>{SHIFTS.map((s) => <option key={s}>{s}</option>)}</NativeSelect></Field>

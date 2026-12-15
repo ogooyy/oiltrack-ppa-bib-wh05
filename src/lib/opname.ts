@@ -7,16 +7,21 @@ export interface OpnameMat {
 export interface OpnameScope { vendor?: string; type?: string; cat?: string; nonzero?: boolean; q?: string; ids?: string[] }
 
 export function filterOpname(mats: OpnameMat[], s: OpnameScope): OpnameMat[] {
+  // Per-material scope: exactly the picked materials, in the order they were picked.
+  if (s.ids?.length) {
+    const byId = new Map(mats.map((m) => [m.id, m]));
+    return s.ids.map((id) => byId.get(id)).filter((m): m is OpnameMat => !!m);
+  }
   const q = (s.q ?? "").trim().toUpperCase();
-  const ids = s.ids?.length ? new Set(s.ids) : null;
   return mats
-    .filter((m) => (!ids || ids.has(m.id)) && (!s.vendor || m.vendor === s.vendor) && (!s.type || m.oil_type === s.type) && (!s.cat || m.category === s.cat)
+    .filter((m) => (!s.vendor || m.vendor === s.vendor) && (!s.type || m.oil_type === s.type) && (!s.cat || m.category === s.cat)
       && (!s.nonzero || m.cur > 0) && (!q || `${m.pat} ${m.description}`.toUpperCase().includes(q)))
     .sort((a, b) => a.vendor.localeCompare(b.vendor) || a.description.localeCompare(b.description));
 }
 
 export function scopeText(s: OpnameScope): string {
-  const parts = [s.vendor ? `Vendor ${s.vendor}` : "Semua vendor", s.type, s.cat, s.nonzero ? "stok > 0" : null, s.ids?.length ? `${s.ids.length} material dipilih` : null, s.q ? `cari "${s.q}"` : null];
+  if (s.ids?.length) return `${s.ids.length} material dipilih`;
+  const parts = [s.vendor ? `Vendor ${s.vendor}` : "Semua vendor", s.type, s.cat, s.nonzero ? "stok > 0" : null, s.q ? `cari "${s.q}"` : null];
   return parts.filter(Boolean).join(" · ");
 }
 
