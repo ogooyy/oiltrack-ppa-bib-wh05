@@ -30,7 +30,8 @@ export async function loadLookups() {
     sb.from("vendors").select("id, code, primary_email, is_active").order("code"),
     sb.from("slocs").select("id, name, keterangan, is_active").order("name"),
   ]);
-  return { vendors: vendors ?? [], slocs: slocs ?? [] };
+  // "UNKNOWN" is an internal placeholder vendor, never a choice in filters or forms.
+  return { vendors: (vendors ?? []).filter((v) => v.code !== "UNKNOWN"), slocs: slocs ?? [] };
 }
 
 export interface TrxLine {
@@ -42,15 +43,15 @@ export interface TrxLine {
 /** Posted IN/OUT detail lines joined with their header (RLS applies). */
 export async function loadTrxLines(from?: string, to?: string): Promise<TrxLine[]> {
   const sb = await supabaseServer();
-  let q = sb.from("trx_details").select("id, trx_id, material_id, qty, satuan, no_lambung, materials(material_code, description), trx_headers!inner(trx_no, trx_type, trx_date, shift, vendor_name, fillup_no, tujuan, sumber, do_number, created_at, status)")
+  let q = sb.from("trx_details").select("id, trx_id, material_id, qty, satuan, no_lambung, materials(material_code, description, vendors:preferred_vendor_id(code)), trx_headers!inner(trx_no, trx_type, trx_date, shift, vendor_name, fillup_no, tujuan, sumber, do_number, created_at, status)")
     .eq("trx_headers.status", "POSTED").limit(20000);
   if (from) q = q.gte("trx_headers.trx_date", from);
   if (to) q = q.lte("trx_headers.trx_date", to);
   const { data } = await q;
   return (data ?? []).map((d) => {
     const h = d.trx_headers as unknown as { trx_no: string; trx_type: "IN" | "OUT"; trx_date: string; shift: string | null; vendor_name: string | null; fillup_no: string | null; tujuan: string | null; sumber: string | null; do_number: string | null; created_at: string };
-    const m = d.materials as unknown as { material_code: string; description: string };
-    return { id: d.id, trx_id: d.trx_id, trx_no: h.trx_no, trx_type: h.trx_type, trx_date: h.trx_date, shift: h.shift, vendor: h.vendor_name, fillup_no: h.fillup_no,
+    const m = d.materials as unknown as { material_code: string; description: string; vendors: { code: string } | null };
+    return { id: d.id, trx_id: d.trx_id, trx_no: h.trx_no, trx_type: h.trx_type, trx_date: h.trx_date, shift: h.shift, vendor: h.vendor_name || m.vendors?.code || null, fillup_no: h.fillup_no,
       tujuan: h.tujuan, sumber: h.sumber, do_number: h.do_number, created_at: h.created_at, material_id: d.material_id, pat: m.material_code,
       description: m.description, qty: Number(d.qty), satuan: d.satuan, no_lambung: d.no_lambung };
   });
