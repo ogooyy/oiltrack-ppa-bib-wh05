@@ -42,6 +42,26 @@ export async function importRowsAction(kind: "material" | "sloc" | "vendor" | "p
   return { ok, failed: errors.length, errors: errors.slice(0, 20) };
 }
 
+/**
+ * Import Data IN dari Excel (sudah di-parse & divalidasi di browser). Tiap transaksi diposting lewat RPC `submit_trx`
+ * yang sama dengan form Data IN, jadi semua validasi wajib-isi & aturan stok database tetap berlaku.
+ * Kunci idempotensi bersifat deterministik: transaksi identik yang diupload ulang dilewati (duplicate), bukan digandakan.
+ */
+export async function importTrxInAction(groups: { label: string; payload: J }[]) {
+  const posted: { label: string; trxNo: string }[] = [];
+  const duplicates: string[] = [];
+  const failed: { label: string; error: string }[] = [];
+  for (const g of groups.slice(0, 200)) {
+    if (g.payload.type !== "IN" || !g.payload.idempotencyKey) { failed.push({ label: g.label, error: "Payload tidak valid." }); continue; }
+    const r = await callRpc<{ id: string; trx_no: string; saved: number; duplicate: boolean }>("submit_trx", { p: g.payload });
+    if (!r.ok) failed.push({ label: g.label, error: r.error });
+    else if (r.data.duplicate) duplicates.push(`${g.label} (${r.data.trx_no})`);
+    else posted.push({ label: g.label, trxNo: r.data.trx_no });
+  }
+  if (posted.length) for (const p of TRX_PATHS) revalidatePath(p);
+  return { posted, duplicates, failed };
+}
+
 // ---------- Stock opname ----------
 const OPNAME_PATHS = ["/opname", "/stock", "/dashboard", "/readiness", "/master/materials"];
 export async function submitOpnameAction(p: { idempotency_key: string; notes?: string; pic_name?: string; items: { material_id: string; physical_qty: number; reason?: string }[] }) {
