@@ -9,6 +9,9 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } fr
 import { cn } from "@/lib/utils";
 import { Button, EmptyState, Input } from "./primitives";
 
+/** Columns with meta.pin = "right" stay visible while the table scrolls sideways (row actions). */
+const PIN_RIGHT = "sticky right-0 z-[1] bg-surface shadow-[-1px_0_0_var(--border)]";
+
 export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", toolbar, pageSize = 25, onRowClick, emptyTitle = "Belum ada data", emptyDescription, initialSort, maxHeight = "70vh", rowClassName }: {
   columns: ColumnDef<T, unknown>[]; data: T[]; searchPlaceholder?: string; toolbar?: React.ReactNode; pageSize?: number;
   onRowClick?: (row: T) => void; emptyTitle?: string; emptyDescription?: string; initialSort?: SortingState; maxHeight?: string;
@@ -44,9 +47,10 @@ export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", too
                 {hg.headers.map((h) => {
                   const sort = h.column.getIsSorted();
                   const can = h.column.getCanSort();
-                  const align = (h.column.columnDef.meta as { align?: string } | undefined)?.align;
+                  const meta = h.column.columnDef.meta as { align?: string; pin?: "right" } | undefined;
+                  const align = meta?.align;
                   return (
-                    <th key={h.id} className={cn("eyebrow whitespace-nowrap border-b border-rule px-3 py-2 text-left font-medium text-muted", align === "right" && "text-right")}>
+                    <th key={h.id} className={cn("eyebrow whitespace-nowrap border-b border-rule px-3 py-2 text-left font-medium text-muted", align === "right" && "text-right", meta?.pin === "right" && PIN_RIGHT)}>
                       {h.isPlaceholder ? null : can ? (
                         <button type="button" onClick={h.column.getToggleSortingHandler()} className={cn("inline-flex cursor-pointer items-center gap-1 uppercase hover:text-foreground", align === "right" && "flex-row-reverse")}>
                           {flexRender(h.column.columnDef.header, h.getContext())}
@@ -62,10 +66,11 @@ export function DataTable<T>({ columns, data, searchPlaceholder = "Cari…", too
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} onClick={onRowClick ? () => onRowClick(r.original) : undefined}
-                className={cn("border-b border-border transition-colors last:border-0 hover:bg-surface-2", onRowClick && "cursor-pointer", rowClassName?.(r.original))}>
+                className={cn("group border-b border-border transition-colors last:border-0 hover:bg-surface-2", onRowClick && "cursor-pointer", rowClassName?.(r.original))}>
                 {r.getVisibleCells().map((c) => {
-                  const align = (c.column.columnDef.meta as { align?: string } | undefined)?.align;
-                  return <td key={c.id} className={cn("whitespace-nowrap px-3 py-2", align === "right" && "text-right num")}>{flexRender(c.column.columnDef.cell, c.getContext())}</td>;
+                  const meta = c.column.columnDef.meta as { align?: string; pin?: "right" } | undefined;
+                  const align = meta?.align;
+                  return <td key={c.id} className={cn("whitespace-nowrap px-3 py-2", align === "right" && "text-right num", meta?.pin === "right" && cn(PIN_RIGHT, "py-1.5 group-hover:bg-surface-2"))}>{flexRender(c.column.columnDef.cell, c.getContext())}</td>;
                 })}
               </tr>
             ))}

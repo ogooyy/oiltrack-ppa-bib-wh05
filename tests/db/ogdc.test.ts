@@ -66,9 +66,14 @@ describe("OGDC Data IN / OUT", () => {
     await actAs(c, null);
     const t = (await c.query("select id, trx_no from trx_headers where trx_type='OUT' and status='POSTED' order by created_at desc limit 1")).rows[0];
     await actAs(c, u.oilman);
-    const e = await rpc<{ trx_no: string; id: string }>(c, "edit_trx", t.id, { date: "2026-12-01", tujuan: "LS02", lines: [{ materialId: mat, qty: 300 }] });
+    await expectError(rpc(c, "edit_trx", t.id, { date: "2026-12-01", tujuan: "LS02", lines: [{ materialId: mat, qty: 300 }] }), "alasan edit");
+    await actAs(c, u.oilman);
+    const e = await rpc<{ trx_no: string; id: string }>(c, "edit_trx", t.id, { date: "2026-12-01", tujuan: "LS02", editReason: "Qty salah ketik", lines: [{ materialId: mat, qty: 300 }] });
     expect(e.trx_no).toBe(t.trx_no);
     expect(await balance(c, wh, mat)).toBe(1700);
+    await actAs(c, null);
+    const old = (await c.query("select trx_no, status, void_reason, replaced_by from trx_headers where id = $1", [t.id])).rows[0];
+    expect(old).toMatchObject({ trx_no: `${t.trx_no}/E1`, status: "VOID", void_reason: "Diedit: Qty salah ketik", replaced_by: e.id });
     await actAs(c, u.oilman);
     await expectError(rpc(c, "void_trx", e.id, ""), "REASON_REQUIRED");
     await actAs(c, u.oilman);

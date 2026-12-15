@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, Printer, Camera } from "lucide-react";
+import { Plus, Trash2, Save, Printer, Camera, Pencil } from "lucide-react";
 import { Button, Card, CardHeader, Field, Input, NativeSelect, Textarea, ErrorState } from "@/components/ui/primitives";
 import { Combobox } from "@/components/ui/overlays";
 import { useIdempotencyKey } from "@/lib/client-hooks";
@@ -55,6 +55,13 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [saved, setSaved] = React.useState<{ id?: string; no: string; request?: boolean } | null>(null);
+  const [editReason, setEditReason] = React.useState("");
+  /** On edit, the original OUT quantity returns to stock first, so it counts as available. */
+  const origQty = React.useMemo(() => {
+    const m = new Map<string, number>();
+    if (editId && !isIn) for (const l of initial?.lines ?? []) m.set(l.materialId, (m.get(l.materialId) ?? 0) + Number(l.qty));
+    return m;
+  }, [editId, isIn, initial]);
   const set = (k: keyof typeof h, v: string) => setH((x) => ({ ...x, [k]: v }));
   const mMap = React.useMemo(() => new Map(materials.map((m) => [m.id, m])), [materials]);
   const opts = materials.filter((m) => !isIn || !h.vendor || m.vendor === h.vendor)
@@ -70,6 +77,7 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
   };
 
   const submit = async () => {
+    if (editId && editReason.trim().length < 3) { setErr("Isi alasan edit dulu (minimal 3 karakter)."); return; }
     setBusy(true); setErr(null);
     try {
       const photoPath = photo ? await uploadPhoto(photo, mode.toLowerCase()) : undefined;
@@ -82,7 +90,7 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
         toast.success("Pengajuan Data OUT berhasil dikirim. Menunggu persetujuan Admin.");
         setSaved({ no: r.data.request_no, request: true });
       } else if (editId) {
-        const r = await editTrxAction(editId, payload);
+        const r = await editTrxAction(editId, { ...payload, editReason: editReason.trim() });
         if (!r.ok) return setErr(r.error);
         toast.success(`Transaksi ${r.data.trx_no} berhasil diperbarui.`);
         router.push("/history");
@@ -106,6 +114,7 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
           <div><div className="text-sm text-muted">{saved.request ? "Pengajuan terkirim" : "Tersimpan"}</div><div className="font-mono font-semibold">{saved.no}</div></div>
           {saved.id && <div className="flex gap-2">
             <Button asChild variant="outline"><a href={`/print/${isIn ? "ba" : isTf ? "tf" : "mr"}/${saved.id}`} target="_blank" rel="noreferrer"><Printer /> {isIn ? "Cetak Berita Acara" : isTf ? "Cetak Form Transfer" : "Cetak Material Request"}</a></Button>
+            <Button asChild variant="outline"><Link href={`/history/${saved.id}/edit`}><Pencil /> Edit (salah input?)</Link></Button>
             <Button asChild variant="ghost"><Link href="/history">Lihat riwayat</Link></Button>
           </div>}
         </Card>
@@ -158,7 +167,8 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
         <div className="divide-y divide-border">
           {lines.map((l, i) => {
             const m = mMap.get(l.materialId);
-            const over = !isIn && m && Number(l.qty) > m.cur;
+            const avail = m ? m.cur + (origQty.get(m.id) ?? 0) : 0;
+            const over = !isIn && m && Number(l.qty) > avail;
             return (
               <div key={l.key} className={isTf ? "grid gap-3 p-4 md:grid-cols-4 lg:grid-cols-[2fr_repeat(5,1fr)_auto] md:items-end" : "grid gap-3 p-4 md:grid-cols-[2fr_1fr_1fr_1.4fr_auto] md:items-end"}>
                 <Field label={`Material ${i + 1}`}><Combobox options={opts} value={l.materialId} onChange={(v) => setLine(l.key, { materialId: v, satuan: mMap.get(v)?.satuan ?? "" })} /></Field>
@@ -168,7 +178,7 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
                   <Field label="Flowmeter awal"><Input type="number" step="any" value={l.fa} onChange={(e) => setLine(l.key, flow(l, { fa: e.target.value }))} /></Field>
                   <Field label="Flowmeter akhir"><Input type="number" step="any" value={l.fk} onChange={(e) => setLine(l.key, flow(l, { fk: e.target.value }))} /></Field>
                 </>}
-                <Field label={isIn ? "Qty IN" : isTf ? "Qty transfer" : "Qty OUT"} error={over ? `Stok tersedia ${fmtQty(m!.cur)}` : undefined} hint={m ? `Stok ${fmtQty(m.cur, m.satuan)}` : undefined}>
+                <Field label={isIn ? "Qty IN" : isTf ? "Qty transfer" : "Qty OUT"} error={over ? `Stok tersedia ${fmtQty(avail)}` : undefined} hint={m ? `Stok ${fmtQty(avail, m.satuan)}${origQty.get(m.id) ? " (termasuk qty lama)" : ""}` : undefined}>
                   <Input type="number" inputMode="decimal" min="0" step="any" value={l.qty} onChange={(e) => setLine(l.key, { qty: e.target.value })} aria-invalid={!!over} />
                 </Field>
                 {!isTf && <Field label="Satuan"><Input value={l.satuan} onChange={(e) => setLine(l.key, { satuan: e.target.value.toUpperCase() })} /></Field>}
@@ -179,6 +189,13 @@ export function TrxForm({ mode, materials, vendors, slocs, fillups, initial, edi
           })}
         </div>
       </Card>
+      {editId && (
+        <Card className="border-l-[3px] border-l-accent p-4">
+          <Field label="Alasan edit" required hint="Wajib diisi. Tercatat di Riwayat bersama versi lama transaksi.">
+            <Input value={editReason} onChange={(e) => setEditReason(e.target.value)} placeholder="mis. qty salah ketik, salah material, salah tujuan" maxLength={300} />
+          </Field>
+        </Card>
+      )}
       {err && <ErrorState message={err} />}
       <div className="flex justify-end gap-2">
         <Button size="lg" loading={busy} onClick={submit}><Save /> {mode === "REQUEST" ? "Kirim pengajuan" : editId ? "Simpan perubahan" : isTf ? "Simpan transfer" : `Simpan Data ${isIn ? "IN" : "OUT"}`}</Button>
