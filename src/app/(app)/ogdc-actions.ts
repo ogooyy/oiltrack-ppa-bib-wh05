@@ -41,3 +41,12 @@ export async function importRowsAction(kind: "material" | "sloc" | "vendor" | "p
   revalidatePath({ material: "/master/materials", sloc: "/master/slocs", vendor: "/master/vendors", plan: "/plans" }[kind]);
   return { ok, failed: errors.length, errors: errors.slice(0, 20) };
 }
+
+// ---------- Stock opname ----------
+const OPNAME_PATHS = ["/opname", "/stock", "/dashboard", "/readiness", "/master/materials"];
+export async function submitOpnameAction(p: { idempotency_key: string; notes?: string; pic_name?: string; items: { material_id: string; physical_qty: number; reason?: string }[] }) {
+  return done(await callRpc<{ id: string; opname_no: string; has_variance: boolean; duplicate: boolean }>("submit_opname", { p }), ...OPNAME_PATHS);
+}
+export async function decideOpnameAction(id: string, approve: boolean, reason?: string) {
+  return done(await callRpc<{ id: string; adjustments: number }>("approve_opname", { p_id: id, p_approve: approve, p_reason: reason ?? null }), ...OPNAME_PATHS);
+}

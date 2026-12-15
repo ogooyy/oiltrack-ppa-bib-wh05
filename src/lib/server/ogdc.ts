@@ -112,3 +112,12 @@ export async function loadPlans(range?: { from?: string; to?: string; vendor?: s
     receipts: usedBy.get(`${f.vendor.toUpperCase()}|${f.fillup_no.toUpperCase()}`) ?? [] }));
   return { rows, fillups };
 }
+
+// ---------------------------------------------------------------- stock opname
+export async function loadOpnameMaterials(): Promise<import("@/lib/opname").OpnameMat[]> {
+  const mats = await loadMaterials({ activeOnly: true });
+  return mats.map((m) => ({
+    id: m.id, pat: m.pat, description: m.description, vendor: m.vendor, oil_type: m.oil_type, category: readinessCategory(m.description, m.oil_type),
+    kemasan: [m.uom, m.package_qty && m.package_qty > 1 ? `@${m.package_qty}` : null].filter(Boolean).join(" "), satuan: satuanLabel(m.satuan), cur: m.cur,
+  }));
+}

@@ -18,8 +18,8 @@ const witaStamp = (iso?: string | null) => {
 /** Toolbar layar (tidak ikut tercetak) + auto dialog cetak. */
 export function printShell(title: string, inner: string, pageCss: string) {
   return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${pageCss}
-.ot-bar{position:fixed;top:0;left:0;right:0;z-index:9;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 12px;background:#102C46;color:#fff;font:13px Arial,sans-serif}
-.ot-bar span{margin-right:auto}.ot-bar button{border:0;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer;background:#F59E0B;color:#102C46}.ot-bar button.sec{background:#1E4D72;color:#fff}
+.ot-bar{position:fixed;top:0;left:0;right:0;z-index:9;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 12px;background:#191917;color:#fff;font:13px Arial,sans-serif}
+.ot-bar span{margin-right:auto}.ot-bar button{border:0;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer;background:#E8590C;color:#191917}.ot-bar button.sec{background:#3B3934;color:#fff}
 @media screen{body{padding-top:48px!important;background:#e5e7eb!important}.sheet{margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff}}
 @media print{.ot-bar{display:none}}
 </style></head><body><div class="ot-bar"><span>${esc(title)}</span><button class="sec" onclick="window.close()">Tutup</button><button onclick="window.print()">Cetak / Simpan PDF</button></div>${inner}
@@ -297,4 +297,83 @@ export function buildTfHtml(p: TfData) {
     ".sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-family:Calibri,Arial,sans-serif;font-size:9.5pt;border-top:.6mm solid #000;margin-top:4mm;padding-top:6mm}" +
     ".sp{height:16mm}.nm{font-weight:700;min-height:4mm}.ln{width:45mm;border-top:.3mm solid #000;margin:0 auto 1mm}.foot{display:flex;justify-content:space-between;font-size:7.5pt;margin-top:4mm}";
   return printShell(`Form Transfer ke LT ${p.trxNo}`, html, css);
+}
+
+// ------------------------------------------------------------------ STOCK OPNAME
+export interface OpnameSheetRow { pat: string; description: string; vendor: string; kemasan: string; satuan: string; system?: number | null }
+
+const OPNAME_CSS = "@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+  "html,body{margin:0;padding:0;color:#000;font-family:Calibri,Arial,sans-serif}.sheet{width:281mm;height:192mm;overflow:hidden;padding:2mm 3mm;page-break-after:always;background:#fff;display:flex;flex-direction:column}.sheet:last-child{page-break-after:auto}" +
+  ".title{text-align:center;font-size:15pt;font-weight:700;margin:1mm 0 .5mm;letter-spacing:.3pt}.sub{text-align:center;font-size:9pt;margin-bottom:3mm}" +
+  ".head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.6mm solid #000;padding-bottom:2.5mm}" +
+  ".co{display:flex;gap:5mm;font-size:8pt;line-height:1.2}.co img{width:18mm;height:auto}.meta{border-collapse:collapse;font-size:8.5pt;font-weight:700}" +
+  ".meta td{padding:1.1mm 1mm;vertical-align:bottom}.meta td:first-child{width:30mm}.meta .v{width:62mm;border-bottom:.3mm solid #000;font-weight:400}" +
+  ".items{width:100%;border-collapse:collapse;margin-top:3mm;font-size:8.3pt}.items th,.items td{border:.3mm solid #000;padding:.8mm 1.3mm}.items th{font-size:7.3pt;font-weight:700;background:#e9e7e1}" +
+  ".items td{height:7.2mm}.c{text-align:center}.r{text-align:right}.b{font-weight:700}.mono{font-family:Consolas,'Courier New',monospace;font-size:8pt}.neg{color:#b00}.pos{color:#060}" +
+  ".grow{flex:1}.sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:9pt;margin-top:4mm;padding-top:3mm}" +
+  ".sp{height:12mm}.nm{font-weight:700;min-height:4mm}.ln{width:48mm;border-top:.3mm solid #000;margin:0 auto 1mm}.foot{display:flex;justify-content:space-between;font-size:7.3pt;margin-top:3mm;color:#333}" +
+  ".note{font-size:7.8pt;margin-top:2mm}.sum{display:flex;gap:8mm;font-size:8.5pt;margin-top:2mm;font-weight:700}";
+
+function opnameHead(title: string, meta: [string, string][]) {
+  const rows = meta.map(([k, v]) => `<tr><td>${esc(k)}</td><td>:</td><td class="v">${esc(v)}</td></tr>`).join("");
+  return `<div class="title">${esc(title)}</div>` +
+    '<div class="head"><div class="co"><img src="' + PPA_LOGO + '"><div><b>PT. PUTRA PERKASA ABADI</b><br>Jobsite Borneo Indobara (BIB)<br>Dept. SCM · Warehouse WH05<br>Oil &amp; Grease Storage</div></div>' +
+    `<table class="meta">${rows}</table></div>`;
+}
+
+function opnameSign(names?: { counter?: string | null }) {
+  return '<div class="sign"><div><div>Dihitung Oleh</div><div class="sp"></div><div class="nm">' + esc(names?.counter) + '</div><div class="ln"></div><div>Crew Oil Storage</div></div>' +
+    '<div><div>Diperiksa Oleh</div><div class="sp"></div><div class="nm"></div><div class="ln"></div><div>GL Logistik</div></div>' +
+    '<div><div>Diketahui Oleh</div><div class="sp"></div><div class="nm"></div><div class="ln"></div><div>SPV / SH SCM</div></div></div>';
+}
+
+/** Blank count sheet: crew writes the physical count by hand during stock taking. */
+export function buildOpnameSheetHtml(p: { rows: OpnameSheetRow[]; showSystem: boolean; scope: string; date?: string | null; shift?: string | null; printedAt?: string | null }) {
+  const perPage = 13; const pages = Math.max(1, Math.ceil(p.rows.length / perPage));
+  const stamp = witaStamp(p.printedAt);
+  const dateText = p.date ? p.date.split("-").reverse().join("-") : "";
+  let html = "";
+  for (let pg = 0; pg < pages; pg++) {
+    let body = "";
+    for (let i = 0; i < perPage; i++) {
+      const idx = pg * perPage + i; const r = p.rows[idx];
+      body += `<tr><td class="c">${r ? idx + 1 : ""}</td><td class="mono">${esc(r?.pat)}</td><td>${esc(r?.description)}</td><td class="c">${esc(r?.vendor)}</td><td class="c">${esc(r?.kemasan)}</td><td class="c">${esc(r?.satuan)}</td>` +
+        (p.showSystem ? `<td class="r b">${r && r.system != null ? esc(qtyText(r.system)) : ""}</td>` : "") + "<td></td><td></td><td></td><td></td></tr>";
+    }
+    html += '<div class="sheet">' + opnameHead("LEMBAR STOCK OPNAME / STOCK TAKING", [["LOKASI", "WH05 · Oil Storage"], ["TANGGAL", dateText], ["SHIFT", p.shift ?? ""], ["LINGKUP", p.scope]]) +
+      '<table class="items"><thead><tr><th class="c" style="width:3.5%">NO</th><th style="width:11%">PART NUMBER</th><th>MATERIAL DESCRIPTION</th><th style="width:6%">VENDOR</th><th style="width:8%">KEMASAN</th><th style="width:5.5%">SATUAN</th>' +
+      (p.showSystem ? '<th style="width:8%">STOK SISTEM</th>' : "") +
+      '<th style="width:7.5%">FISIK<br>(COLI/KMS)</th><th style="width:8%">FISIK<br>(QTY)</th><th style="width:7%">SELISIH</th><th style="width:13%">KETERANGAN</th></tr></thead><tbody>' + body + "</tbody></table>" +
+      `<div class="note">Isi FISIK sesuai hasil hitung di lokasi. ${p.showSystem ? `Stok sistem per ${esc(stamp.replace(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2}).*/, "$3-$2-$1 $4:$5"))} WITA.` : "Stok sistem tidak ditampilkan (blind count)."} Selisih = fisik − sistem; tulis alasan di keterangan.</div>` +
+      '<div class="grow"></div>' + opnameSign() +
+      `<div class="foot"><span>OILTRACK · Stock Opname WH05 · dicetak ${esc(stamp)}</span><span>Hal ${pg + 1}/${pages}</span></div></div>`;
+  }
+  return printShell("Lembar Stock Opname WH05", html, OPNAME_CSS);
+}
+
+/** Result report (Berita Acara) of a submitted count, with variance per material. */
+export function buildOpnameResultHtml(p: { opnameNo: string; countedAt: string; status: string; pic?: string | null; notes?: string | null;
+  rows: (OpnameSheetRow & { physical: number; variance: number; reason?: string | null })[] }) {
+  const perPage = 14; const pages = Math.max(1, Math.ceil(p.rows.length / perPage));
+  const d = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Makassar", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(p.countedAt)).replace(/\//g, "-");
+  const nVar = p.rows.filter((r) => r.variance !== 0).length;
+  const statusText = p.status === "APPROVED" ? "SUDAH DIPOSTING KE STOK" : p.status === "REJECTED" ? "DITOLAK" : "MENUNGGU POSTING";
+  let html = "";
+  for (let pg = 0; pg < pages; pg++) {
+    let body = "";
+    for (let i = 0; i < perPage; i++) {
+      const idx = pg * perPage + i; const r = p.rows[idx];
+      const v = r ? r.variance : null;
+      body += `<tr><td class="c">${r ? idx + 1 : ""}</td><td class="mono">${esc(r?.pat)}</td><td>${esc(r?.description)}</td><td class="c">${esc(r?.vendor)}</td><td class="c">${esc(r?.satuan)}</td>` +
+        `<td class="r">${r ? esc(qtyText(r.system)) : ""}</td><td class="r b">${r ? esc(qtyText(r.physical)) : ""}</td>` +
+        `<td class="r b ${v == null || v === 0 ? "" : v < 0 ? "neg" : "pos"}">${v == null ? "" : v === 0 ? "0" : (v > 0 ? "+" : "−") + esc(qtyText(Math.abs(v)))}</td><td>${esc(r?.reason)}</td></tr>`;
+    }
+    html += '<div class="sheet">' + opnameHead("BERITA ACARA STOCK OPNAME", [["NO OPNAME", p.opnameNo], ["LOKASI", "WH05 · Oil Storage"], ["TANGGAL", `${d} ${witaTime(p.countedAt)} WITA`], ["STATUS", statusText]]) +
+      '<table class="items"><thead><tr><th class="c" style="width:3.5%">NO</th><th style="width:11%">PART NUMBER</th><th>MATERIAL DESCRIPTION</th><th style="width:6%">VENDOR</th><th style="width:6%">SATUAN</th>' +
+      '<th style="width:9%">STOK SISTEM</th><th style="width:9%">FISIK</th><th style="width:8%">SELISIH</th><th style="width:16%">KETERANGAN</th></tr></thead><tbody>' + body + "</tbody></table>" +
+      (pg === pages - 1 ? `<div class="sum"><span>Item dihitung: ${p.rows.length}</span><span>Item selisih: ${nVar}</span></div>` + (p.notes ? `<div class="note">Catatan: ${esc(p.notes)}</div>` : "") : "") +
+      '<div class="grow"></div>' + opnameSign({ counter: p.pic }) +
+      `<div class="foot"><span>OILTRACK · ${esc(p.opnameNo)}</span><span>Hal ${pg + 1}/${pages}</span></div></div>`;
+  }
+  return printShell(`Berita Acara Stock Opname ${p.opnameNo}`, html, OPNAME_CSS);
 }

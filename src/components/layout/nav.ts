@@ -1,7 +1,7 @@
 import type { RoleCode } from "@/lib/server/session";
 import {
   LayoutDashboard, ShieldCheck, Gauge, Fuel, PackagePlus, PackageMinus, Inbox, History, CalendarRange, Container, Boxes, MapPin, Truck, Users, ScrollText,
-  type LucideIcon,
+  ClipboardCheck, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem {
@@ -26,6 +26,7 @@ export const NAV: NavGroup[] = [
     { label: "Data OUT", href: "/data-out", icon: PackageMinus, roles: [...OPS, "GENERAL"] },
     { label: "Transfer ke LT", href: "/transfer-lt", icon: Fuel, roles: OPS },
     { label: "Pengajuan OUT", href: "/out-requests", icon: Inbox, roles: ["ADMIN", "GENERAL"] },
+    { label: "Stock Opname", href: "/opname", icon: ClipboardCheck, roles: OPS },
     { label: "Riwayat", href: "/history", icon: History },
   ]},
   { label: "Supply", items: [

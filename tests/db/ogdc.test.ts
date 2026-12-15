@@ -173,3 +173,22 @@ describe("Transfer ke LT & rekap stok", () => {
     expect(opening + day.reduce((a, r) => a + r.net, 0)).toBe(await balance(c, wh, mat));
   });
 });
+
+describe("Stock opname (OGDC roles)", () => {
+  it("OILMAN input hasil hitung, ADMIN posting selisih -> stok = fisik", async () => {
+    const before = await balance(c, wh, mat);
+    await actAs(c, u.oilman);
+    const o = await rpc<{ id: string; opname_no: string; has_variance: boolean }>(c, "submit_opname", {
+      idempotency_key: key(), pic_name: "Crew", items: [{ material_id: mat, physical_qty: before - 50, reason: "Bocor" }] });
+    expect(o.has_variance).toBe(true);
+    expect(await balance(c, wh, mat)).toBe(before);
+    await actAs(c, u.general);
+    await expectError(rpc(c, "approve_opname", o.id, true, null), "FORBIDDEN");
+    await actAs(c, u.admin);
+    const r = await rpc<{ adjustments: number }>(c, "approve_opname", o.id, true, null);
+    expect(r.adjustments).toBe(1);
+    expect(await balance(c, wh, mat)).toBe(before - 50);
+    await actAs(c, u.admin);
+    await expectError(rpc(c, "approve_opname", o.id, true, null), "OPNAME_STATUS");
+  });
+});
