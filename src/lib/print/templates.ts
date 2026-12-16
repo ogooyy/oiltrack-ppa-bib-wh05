@@ -310,7 +310,7 @@ const OPNAME_CSS = "@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box;-
   ".meta td{padding:1.1mm 1mm;vertical-align:bottom}.meta td:first-child{width:30mm}.meta .v{width:62mm;border-bottom:.3mm solid #000;font-weight:400}" +
   ".items{width:100%;border-collapse:collapse;margin-top:3mm;font-size:8.3pt}.items th,.items td{border:.3mm solid #000;padding:.8mm 1.3mm}.items th{font-size:7.3pt;font-weight:700;background:#e9e7e1}" +
   ".items td{height:7.2mm}.c{text-align:center}.r{text-align:right}.b{font-weight:700}.mono{font-family:Consolas,'Courier New',monospace;font-size:8pt}.neg{color:#b00}.pos{color:#060}" +
-  ".grow{flex:1}.sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:9pt;margin-top:4mm;padding-top:3mm}" +
+  ".grow{flex:1}.sign{display:grid;grid-template-columns:repeat(2,1fr);text-align:center;font-size:9pt;margin-top:4mm;padding-top:3mm}" +
   ".sp{height:12mm}.nm{font-weight:700;min-height:4mm}.ln{width:48mm;border-top:.3mm solid #000;margin:0 auto 1mm}.foot{display:flex;justify-content:space-between;font-size:7.3pt;margin-top:3mm;color:#333}" +
   ".note{font-size:7.8pt;margin-top:2mm}.sum{display:flex;gap:8mm;font-size:8.5pt;margin-top:2mm;font-weight:700}";
 
@@ -323,8 +323,7 @@ function opnameHead(title: string, meta: [string, string][]) {
 
 function opnameSign(names?: { counter?: string | null }) {
   return '<div class="sign"><div><div>Dihitung Oleh</div><div class="sp"></div><div class="nm">' + esc(names?.counter) + '</div><div class="ln"></div><div>Crew Oil Storage</div></div>' +
-    '<div><div>Diperiksa Oleh</div><div class="sp"></div><div class="nm"></div><div class="ln"></div><div>GL Logistik</div></div>' +
-    '<div><div>Diketahui Oleh</div><div class="sp"></div><div class="nm"></div><div class="ln"></div><div>SPV / SH SCM</div></div></div>';
+    '<div><div>Diperiksa Oleh</div><div class="sp"></div><div class="nm"></div><div class="ln"></div><div>GL Logistik</div></div></div>';
 }
 
 /** Blank count sheet: crew writes the physical count by hand during stock taking. */
